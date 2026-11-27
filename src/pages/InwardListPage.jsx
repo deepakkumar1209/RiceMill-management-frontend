@@ -348,8 +348,6 @@ startAdornment:(
   sx={{
     width: "100%",
     overflowX: "auto",
-    overflowY: "auto",
-    maxHeight: 600,
   }}
 >
   <Table

@@ -473,7 +473,7 @@ return (
   container
   spacing={3}
 >
-  <Grid size={{ xs: 12, md: 4 }}>
+  <Grid size={{ xs: 12, md: 3 }}>
   <TextField
     fullWidth
     type="date"
@@ -484,7 +484,7 @@ return (
     slotProps={{ inputLabel: { shrink: true } }}
   />
 </Grid>
-<Grid size={{ xs: 12, md: 4 }}>
+<Grid size={{ xs: 12, md: 3 }}>
   <TextField
     fullWidth
     label="Issue Memo No."
@@ -494,7 +494,7 @@ return (
   />
 </Grid>
 
-<Grid size={{ xs: 12, md: 4 }}>
+<Grid size={{ xs: 12, md: 3 }}>
   <TextField
     fullWidth
     type="date"
@@ -505,7 +505,7 @@ return (
     slotProps={{ inputLabel: { shrink: true } }}
   />
 </Grid>
-<Grid size={{ xs: 12, md: 4 }}>
+<Grid size={{ xs: 12, md: 3 }}>
   <TextField
     fullWidth
     label="Acknowledge Number"
@@ -606,29 +606,6 @@ return (
 />
 </Grid>
 <Grid size={{ xs: 12, md: 3 }}>
-  <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 0.5 }}>
-    <Typography variant="body2" sx={{ fontWeight: 600, color: "#374151" }}>
-      Lorry Number
-    </Typography>
-    <Button
-      size="small"
-      startIcon={<AddIcon sx={{ fontSize: "1rem" }} />}
-      onClick={() => handleOpenAddLorryDialog(lorrySearchInput)}
-      sx={{
-        textTransform: "none",
-        fontSize: "0.75rem",
-        fontWeight: 600,
-        color: "#2563EB",
-        py: 0.2,
-        px: 1,
-        borderRadius: "6px",
-        bgcolor: "#EFF6FF",
-        "&:hover": { bgcolor: "#DBEAFE" },
-      }}
-    >
-      + Add Lorry
-    </Button>
-  </Box>
   <Autocomplete
     fullWidth
     freeSolo
@@ -727,12 +704,46 @@ return (
     renderInput={(params) => (
       <TextField
         {...params}
-        placeholder="Search or enter lorry"
+        label="Lorry Number"
+        InputProps={{
+          ...params.InputProps,
+          endAdornment: (
+            <>
+              {params.InputProps.endAdornment}
+              <Button
+                size="small"
+                startIcon={
+                  <AddIcon sx={{ fontSize: "1rem" }} />
+                }
+                onClick={() =>
+                  handleOpenAddLorryDialog(
+                    lorrySearchInput
+                  )
+                }
+                sx={{
+                  textTransform: "none",
+                  fontSize: "0.75rem",
+                  fontWeight: 600,
+                  color: "#2563EB",
+                  py: 0.2,
+                  px: 1,
+                  borderRadius: "6px",
+                  bgcolor: "#EFF6FF",
+                  "&:hover": {
+                    bgcolor: "#DBEAFE",
+                  },
+                }}
+              >
+                + Add
+              </Button>
+            </>
+          ),
+        }}
       />
     )}
   />
 </Grid>
-<Grid size={{ xs: 12, md: 4 }}>
+<Grid size={{ xs: 12, md: 3 }}>
   <TextField
     select
     fullWidth
@@ -750,7 +761,7 @@ return (
     </MenuItem>
   </TextField>
 </Grid>
-<Grid size={{ xs: 12, md: 8 }}>
+<Grid size={{ xs: 12, md: 9 }}>
   <TextField
     fullWidth
     type="number"
@@ -785,7 +796,7 @@ return (
   container
   spacing={3}
 >
-<Grid size={{ xs: 6, sm: 4, md: 2.4 }}>
+<Grid size={{ xs: 6, sm: 4, md: 2 }}>
 <TextField
 fullWidth
 label="NBG"
@@ -796,7 +807,7 @@ onChange={handleChange}
 />
 </Grid>
 
-<Grid size={{ xs: 6, sm: 4, md: 2.4 }}>
+<Grid size={{ xs: 6, sm: 4, md: 2 }}>
 <TextField
 fullWidth
 label="ONB"
@@ -807,7 +818,7 @@ onChange={handleChange}
 />
 </Grid>
 
-<Grid size={{ xs: 6, sm: 4, md: 2.4 }}>
+<Grid size={{ xs: 6, sm: 4, md: 2 }}>
 <TextField
 fullWidth
 label="SSG"
@@ -818,7 +829,7 @@ onChange={handleChange}
 />
 </Grid>
 
-<Grid size={{ xs: 6, sm: 4, md: 2.4 }}>
+<Grid size={{ xs: 6, sm: 4, md: 2 }}>
 <TextField
 fullWidth
 label="SWP"
@@ -829,7 +840,7 @@ onChange={handleChange}
 />
 </Grid>
 
-<Grid size={{ xs: 6, sm: 4, md: 2.4 }}>
+<Grid size={{ xs: 6, sm: 4, md: 2 }}>
 <TextField
 fullWidth
 label="USB"
@@ -841,7 +852,7 @@ onChange={handleChange}
 </Grid>
 
 
-<Grid size={{ xs: 12, md: 4 }}>
+<Grid size={{ xs: 12, sm: 4, md: 2 }}>
   <TextField
 fullWidth
 label="Total No Of Bags"
@@ -857,7 +868,7 @@ readOnly:true,
 }}
 />
 </Grid>
-<Grid size={{ xs: 12, md: 4 }}>
+<Grid size={{ xs: 12, md: 6 }}>
   <TextField
     fullWidth
     type="number"
@@ -870,7 +881,7 @@ readOnly:true,
     }}
   />
 </Grid>
-<Grid size={{ xs: 12, md: 4 }}>
+<Grid size={{ xs: 12, md: 6 }}>
   <TextField
     fullWidth
     type="number"
