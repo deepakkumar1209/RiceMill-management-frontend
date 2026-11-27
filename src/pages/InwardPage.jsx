@@ -384,9 +384,7 @@ const handleSubmit = async () => {
 const resetForm = () => {
   setEditId(null);
 
-  if (idParam) {
-    navigate("/inwards", { replace: true });
-  }
+  navigate("/inward-list", { replace: true });
 
   const defaultItem = items.length ? items[0] : null;
   const defaultOutturn = defaultItem ? Number(defaultItem.outlet || 0) : "";
@@ -705,39 +703,42 @@ return (
       <TextField
         {...params}
         label="Lorry Number"
-        InputProps={{
-          ...params.InputProps,
-          endAdornment: (
-            <>
-              {params.InputProps.endAdornment}
-              <Button
-                size="small"
-                startIcon={
-                  <AddIcon sx={{ fontSize: "1rem" }} />
-                }
-                onClick={() =>
-                  handleOpenAddLorryDialog(
-                    lorrySearchInput
-                  )
-                }
-                sx={{
-                  textTransform: "none",
-                  fontSize: "0.75rem",
-                  fontWeight: 600,
-                  color: "#2563EB",
-                  py: 0.2,
-                  px: 1,
-                  borderRadius: "6px",
-                  bgcolor: "#EFF6FF",
-                  "&:hover": {
-                    bgcolor: "#DBEAFE",
-                  },
-                }}
-              >
-                + Add
-              </Button>
-            </>
-          ),
+        slotProps={{
+          ...params.slotProps,
+          input: {
+            ...params.slotProps.input,
+            endAdornment: (
+              <>
+                {params.slotProps.input.endAdornment}
+                <Button
+                  size="small"
+                  startIcon={
+                    <AddIcon sx={{ fontSize: "1rem" }} />
+                  }
+                  onClick={() =>
+                    handleOpenAddLorryDialog(
+                      lorrySearchInput
+                    )
+                  }
+                  sx={{
+                    textTransform: "none",
+                    fontSize: "0.75rem",
+                    fontWeight: 600,
+                    color: "#2563EB",
+                    py: 0.2,
+                    px: 1,
+                    borderRadius: "6px",
+                    bgcolor: "#EFF6FF",
+                    "&:hover": {
+                      bgcolor: "#DBEAFE",
+                    },
+                  }}
+                >
+                  + Add
+                </Button>
+              </>
+            ),
+          },
         }}
       />
     )}
