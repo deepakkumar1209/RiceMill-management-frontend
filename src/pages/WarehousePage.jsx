@@ -55,7 +55,8 @@ const [
 
 warehouseName:"",
 warehouseNumber:"",
-location:""
+location:"",
+kilometer:""
 
 });
 
@@ -94,13 +95,42 @@ const loadWarehouses = async () => {
     });
   };
 
+  const handleKilometerChange =
+    (e) => {
+      const value =
+        e.target.value;
+
+      if (
+        value === "" ||
+        /^\d*\.?\d*$/.test(
+          value
+        )
+      ) {
+        setFormData({
+          ...formData,
+          kilometer:
+            value,
+        });
+      }
+    };
+
 const handleSubmit =
   async () => {
     try {
+      const payload = {
+        ...formData,
+        kilometer:
+          formData.kilometer === ""
+            ? null
+            : Number(
+                formData.kilometer
+              ),
+      };
+
       if (editId) {
         await updateWarehouse(
           editId,
-          formData
+          payload
         );
 
         setMessage(
@@ -108,7 +138,7 @@ const handleSubmit =
         );
       } else {
         await createWarehouse(
-          formData
+          payload
         );
 
         setMessage(
@@ -125,6 +155,7 @@ const handleSubmit =
         warehouseNumber:
           "",
         location: "",
+        kilometer: "",
       });
 
       setEditId(null);
@@ -147,6 +178,14 @@ const handleSubmit =
 
       location:
         warehouse.location,
+
+      kilometer:
+        warehouse.kilometer !=
+        null
+          ? String(
+              warehouse.kilometer
+            )
+          : "",
     });
 
     window.scrollTo({
@@ -175,6 +214,19 @@ const handleSubmit =
 
     loadWarehouses();
   };
+
+  const formatKilometer =
+    (value) => {
+      const number =
+        Number(value);
+
+      return value === "" ||
+        value === null ||
+        value === undefined ||
+        Number.isNaN(number)
+        ? ""
+        : number.toFixed(2);
+    };
 
 
   return (
@@ -222,7 +274,7 @@ const handleSubmit =
             container
             spacing={3}
           >
-            <Grid size={{ xs: 12, md: 4 }}>
+            <Grid size={{ xs: 12, md: 3 }}>
               <TextField
                 fullWidth
                 label="Warehouse Name"
@@ -236,7 +288,7 @@ const handleSubmit =
               />
             </Grid>
 
-            <Grid size={{ xs: 12, md: 4 }}>
+            <Grid size={{ xs: 12, md: 3 }}>
               <TextField
                 fullWidth
                 label="Warehouse Number"
@@ -250,7 +302,7 @@ const handleSubmit =
               />
             </Grid>
 
-            <Grid size={{ xs: 12, md: 4 }}>
+            <Grid size={{ xs: 12, md: 3 }}>
               <TextField
                 fullWidth
                 label="Location"
@@ -261,6 +313,25 @@ const handleSubmit =
                 onChange={
                   handleChange
                 }
+              />
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 3 }}>
+              <TextField
+                fullWidth
+                label="Kilometer"
+                name="kilometer"
+                type="text"
+                value={
+                  formData.kilometer
+                }
+                onChange={
+                  handleKilometerChange
+                }
+                inputProps={{
+                  inputMode:
+                    "decimal",
+                }}
               />
             </Grid>
           </Grid>
@@ -282,6 +353,7 @@ const handleSubmit =
         warehouseName: "",
         warehouseNumber: "",
         location: "",
+        kilometer: "",
       });
     }}
   >
@@ -329,6 +401,10 @@ const handleSubmit =
           </TableCell>
 
           <TableCell>
+            Kilometer
+          </TableCell>
+
+          <TableCell>
             Actions
           </TableCell>
         </TableRow>
@@ -358,6 +434,12 @@ const handleSubmit =
                 {
                   warehouse.location
                 }
+              </TableCell>
+
+              <TableCell>
+                {formatKilometer(
+                  warehouse.kilometer
+                )}
               </TableCell>
 
               <TableCell>
