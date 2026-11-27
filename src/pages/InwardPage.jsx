@@ -746,7 +746,7 @@ return (
     </MenuItem>
 
     <MenuItem value="B">
-      Common B
+      Common
     </MenuItem>
   </TextField>
 </Grid>
