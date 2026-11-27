@@ -240,15 +240,24 @@ setInwards(data);
 const loadItems = async () => {
   const data = await getItems();
 
-  setItems(data);
+  const sortedItems = [...data].sort((a, b) =>
+    String(b.itemName || "").localeCompare(
+      String(a.itemName || "")
+    )
+  );
 
-  if (!idParam && data.length > 0) {
-    const defaultItem = data[0];
+  setItems(sortedItems);
+
+  if (!idParam && sortedItems.length > 0) {
+    const defaultItem = sortedItems[0];
     const defaultOutturn = Number(defaultItem.outlet || 0);
 
     setFormData((prev) => {
       const selectedItemName = prev.item || defaultItem.itemName;
-      const currentItem = data.find((i) => i.itemName === selectedItemName) || defaultItem;
+      const currentItem =
+        sortedItems.find(
+          (i) => i.itemName === selectedItemName
+        ) || defaultItem;
       const outturn = Number(currentItem.outlet || defaultOutturn || 0);
       const totalWeight = Number(prev.totalNetWeight || 0);
       const calculatedDue = outturn > 0 && totalWeight > 0 ? Number(((totalWeight * outturn) / 100).toFixed(2)) : "";
