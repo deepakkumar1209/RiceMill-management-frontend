@@ -28,7 +28,6 @@ import { getItems } from "../services/itemService";
 import { getDpcs } from "../services/dpcService";
 import { getWarehouses } from "../services/warehouseService";
 import { getVehicles } from "../services/vehicleService";
-import { getInwards } from "../services/inwardService";
 
 import { useSearchParams, useNavigate } from "react-router-dom";
 
@@ -47,19 +46,12 @@ const [items, setItems] = useState([]);
 
 const [vehicles, setVehicles] = useState([]);
 
-const [inwards, setInwards] = useState([]);
-
-const calculateBalanceRiceDue = (lorry, weight, inwardsList = inwards) => {
-  if (!lorry) return "";
-  const matchingInward = (inwardsList || []).find(
-    (inv) => (inv.lorryNo || "").trim().toUpperCase() === (lorry || "").trim().toUpperCase()
-  );
-  if (matchingInward && matchingInward.totalRiceDue != null) {
-    const inwardDue = Number(matchingInward.totalRiceDue || 0);
-    const outwardWeight = Number(weight || 0);
-    return String(Math.max(0, Number((inwardDue - outwardWeight).toFixed(2))));
-  }
-  return "";
+const calculateDue = (weight, itemName, itemsList = items) => {
+  const numWeight = Number(weight || 0);
+  if (numWeight <= 0) return "";
+  const selectedItem = (itemsList || []).find((i) => i.itemName === itemName);
+  const outturn = Number(selectedItem?.outlet || 68);
+  return String(Number(((numWeight * outturn) / 100).toFixed(2)));
 };
 
 const [formData, setFormData] = useState({
@@ -97,11 +89,9 @@ const loadMasters = async () => {
     const dpcData = await getDpcs();
     const warehouseData = await getWarehouses();
     const vehicleData = await getVehicles();
-    const inwardData = await getInwards();
 
     setItems(itemData);
     setVehicles(vehicleData);
-    setInwards(inwardData);
 
     if (!editId) {
       setFormData((prev) => {
@@ -109,13 +99,13 @@ const loadMasters = async () => {
         const defaultVehicle = vehicleData.length > 0 ? vehicleData[0] : null;
         const selectedItemName = prev.item || (defaultItem ? defaultItem.itemName : "");
         const selectedLorry = prev.lorryNo || (defaultVehicle ? defaultVehicle.vehicleNumber : "");
-        const bal = calculateBalanceRiceDue(selectedLorry, prev.totalNetWeight, inwardData);
+        const due = calculateDue(prev.totalNetWeight, selectedItemName, itemData);
 
         return {
           ...prev,
           item: selectedItemName,
           lorryNo: selectedLorry,
-          balanceRiceDue: prev.balanceRiceDue !== "" ? prev.balanceRiceDue : (bal !== "" ? bal : ""),
+          balanceRiceDue: prev.balanceRiceDue !== "" ? prev.balanceRiceDue : (due !== "" ? due : ""),
         };
       });
     }
@@ -157,10 +147,7 @@ const handleChange = (e) => {
   };
 
   if (name === "totalNetWeight") {
-    const bal = calculateBalanceRiceDue(updated.lorryNo, value);
-    if (bal !== "") {
-      updated.balanceRiceDue = bal;
-    }
+    updated.balanceRiceDue = calculateDue(value, updated.item);
   }
 
   const bags =
@@ -209,13 +196,8 @@ const resetForm = () => {
 const handleSubmit = async () => {
   try {
     const totalWeight = Number(formData.totalNetWeight || 0);
-    let balanceDue = 0;
-    if (formData.balanceRiceDue !== "" && formData.balanceRiceDue != null) {
-      balanceDue = Number(formData.balanceRiceDue);
-    } else {
-      const bal = calculateBalanceRiceDue(formData.lorryNo, totalWeight);
-      balanceDue = bal !== "" ? Number(bal) : 0;
-    }
+    const calculatedDue = calculateDue(totalWeight, formData.item);
+    const balanceDue = Number(formData.balanceRiceDue !== "" ? formData.balanceRiceDue : (calculatedDue || 0));
 
     const bags =
       Number(formData.onbg || 0) +
@@ -426,17 +408,12 @@ spacing={3}
           formData.lorryNo
       ) || null
     }
-    onChange={(event, newValue) => {
-      const selectedLorry = newValue ? newValue.vehicleNumber : "";
-      setFormData((prev) => {
-        const bal = calculateBalanceRiceDue(selectedLorry, prev.totalNetWeight);
-        return {
-          ...prev,
-          lorryNo: selectedLorry,
-          balanceRiceDue: bal !== "" ? bal : prev.balanceRiceDue,
-        };
-      });
-    }}
+    onChange={(event, newValue) =>
+      setFormData((prev) => ({
+        ...prev,
+        lorryNo: newValue ? newValue.vehicleNumber : "",
+      }))
+    }
     renderInput={(params) => (
       <TextField
         {...params}
@@ -514,16 +491,7 @@ spacing={3}
     name="balanceRiceDue"
     value={formData.balanceRiceDue}
     onChange={handleChange}
-    helperText={
-      (() => {
-        const matching = inwards.find(
-          (inv) => (inv.lorryNo || "").trim().toUpperCase() === (formData.lorryNo || "").trim().toUpperCase()
-        );
-        return matching
-          ? `Inward Rice Due: ${matching.totalRiceDue} Kg | Balance Remaining: ${formData.balanceRiceDue || 0} Kg`
-          : "Balance Rice Due remaining to be delivered";
-      })()
-    }
+    helperText="Auto-calculated (68% of Total Net Weight)"
   />
 </Grid>
 
