@@ -489,7 +489,7 @@ Actions
 </TableCell>
 
 <TableCell>
-{row.balanceRiceDue ?? "-"}
+{row.balanceRiceDue != null ? Number(row.balanceRiceDue).toLocaleString() : "-"}
 </TableCell>
 
 <TableCell>

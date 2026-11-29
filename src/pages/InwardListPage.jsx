@@ -504,12 +504,12 @@ startAdornment:(
 
   {/* Rice Outturn */}
   <TableCell>
-    {row.riceOutturn ?? "-"}
+    {row.riceOutturn != null ? `${String(row.riceOutturn).replace("%", "")}%` : "-"}
   </TableCell>
 
   {/* Rice Due */}
   <TableCell>
-    {row.totalRiceDue ?? "-"}
+    {row.totalRiceDue != null ? Number(row.totalRiceDue).toLocaleString() : "-"}
   </TableCell>
 
   {/* Actions */}
