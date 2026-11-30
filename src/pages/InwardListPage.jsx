@@ -144,7 +144,7 @@ const handlePrintInwards = () => {
       {
         label: "Variety",
         align: "center",
-        render: (r) => `<span class="badge ${r.variety === "A" ? "badge-grade-a" : "badge-common-b"}">${r.variety === "A" ? "Grade A" : r.variety === "B" ? "Common B" : (r.variety || "-")}</span>`,
+        render: () => `<span class="badge badge-common-b">Common</span>`,
       },
       {
         label: "Net Wt (Kg)",
@@ -210,48 +210,32 @@ return (
     boxSizing: "border-box",
   }}
 >
- <Paper
+<Box
   sx={{
-    width: "100%",
-    p: { xs: 2, sm: 3, md: 4 },
     mb: 3,
-    borderRadius: "20px",
-    border: "1px solid #E5E7EB",
-    boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    flexWrap: "nowrap",
+    gap: 2,
   }}
 >
+  <Typography
+    variant="h6"
+    fontWeight={600}
+  >
+    Inward Records
+  </Typography>
 
-<Typography
-variant="h4"
-fontWeight={700}
->
-
-Inward List
-
-</Typography>
-
-<Typography
-sx={{
-color:"#6B7280",
-mt:1
-}}
->
-
-View and manage inward entries
-
-</Typography>
-
-</Paper>
-<Paper
-  sx={{
-    p: 3,
-    mb: 3,
-    width: "100%",
-    borderRadius: "20px",
-  }}
->
-
-<TextField
+  <Paper
+    sx={{
+      p: 3,
+      mb: 3,
+      width: "100%",
+      borderRadius: "20px",
+    }}
+  >
+  <TextField
 
 fullWidth
 
@@ -282,24 +266,7 @@ startAdornment:(
 >
 
 </TextField>
-
-</Paper>
-<Box
-  sx={{
-    mb: 3,
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: 2,
-  }}
->
-  <Typography
-    variant="h6"
-    fontWeight={600}
-  >
-    Inward Records
-  </Typography>
+  </Paper>
 
   <Box
     sx={{
@@ -422,7 +389,7 @@ startAdornment:(
 <TableRow key={row._id} hover>
 
   {/* Issue Date */}
-  <TableCell>
+  <TableCell sx={{ whiteSpace: "nowrap" }}>
     {row.issueDate
       ? new Date(row.issueDate)
           .toLocaleDateString("en-GB")
@@ -431,7 +398,7 @@ startAdornment:(
   </TableCell>
 
   {/* Ack Date */}
-  <TableCell>
+  <TableCell sx={{ whiteSpace: "nowrap" }}>
     {row.acknowledgeDate
       ? new Date(row.acknowledgeDate)
           .toLocaleDateString("en-GB")
@@ -471,7 +438,7 @@ startAdornment:(
 
   {/* Variety */}
   <TableCell>
-    {row.variety === "A" ? "Grade A" : row.variety === "B" ? "Common B" : (row.variety || "-")}
+    Common
   </TableCell>
 
   {/* Total Net Weight */}
