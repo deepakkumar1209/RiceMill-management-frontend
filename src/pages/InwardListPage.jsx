@@ -8,6 +8,7 @@ import {
   Paper,
   Typography,
   Button,
+  IconButton,
   Snackbar,
   Alert,
   Table,
@@ -21,6 +22,8 @@ import {
 } from "@mui/material";
 
 import SearchIcon from "@mui/icons-material/Search";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
 
 import Sidebar from "../components/Sidebar";
 import { useNavigate } from "react-router-dom";
@@ -489,27 +492,19 @@ startAdornment:(
   {/* Actions */}
   <TableCell align="center">
 
-    <Button
-      variant="contained"
-      size="small"
-      sx={{
-        mr: 1,
-        bgcolor: "#111827",
-        textTransform: "none",
-      }}
+    <IconButton
+      color="primary"
       onClick={() => handleEdit(row._id)}
     >
-      Edit
-    </Button>
+      <EditIcon />
+    </IconButton>
 
-    <Button
-      variant="contained"
+    <IconButton
       color="error"
-      size="small"
       onClick={() => handleDelete(row._id)}
     >
-      Delete
-    </Button>
+      <DeleteIcon />
+    </IconButton>
 
   </TableCell>
 

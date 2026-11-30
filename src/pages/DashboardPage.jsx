@@ -594,7 +594,7 @@ export default function DashboardPage() {
                           {/* Variety */}
                           <TableCell>
                             <Chip
-                              label={row.variety === "A" ? "Grade A" : row.variety === "B" ? "Common B" : `Variety ${row.variety || "A"}`}
+                              label="Common"
                               size="small"
                               sx={{
                                 fontWeight: 700,

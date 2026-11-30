@@ -7,6 +7,7 @@ import {
   Grid,
   TextField,
   Button,
+  IconButton,
   Checkbox,
   FormControlLabel,
   Snackbar,
@@ -20,6 +21,9 @@ import {
   TableHead,
   TableRow,
 } from "@mui/material";
+
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
 
 import Sidebar from "../components/Sidebar";
 import {
@@ -515,41 +519,27 @@ Cancel
               <TableCell
                 align="center"
               >
-                <Button
-                  size="small"
-                  variant="contained"
-                  sx={{
-                    mr: 1,
-                    bgcolor:
-                      "#111827",
-                    textTransform:
-                      "none",
-                  }}
+                <IconButton
+                  color="primary"
                   onClick={() =>
                     handleEdit(
                       customer
                     )
                   }
                 >
-                  Edit
-                </Button>
+                  <EditIcon />
+                </IconButton>
 
-                <Button
-                  size="small"
+                <IconButton
                   color="error"
-                  variant="contained"
-                  sx={{
-                    textTransform:
-                      "none",
-                  }}
                   onClick={() =>
                     handleDelete(
                       customer._id
                     )
                   }
                 >
-                  Delete
-                </Button>
+                  <DeleteIcon />
+                </IconButton>
               </TableCell>
             </TableRow>
           )

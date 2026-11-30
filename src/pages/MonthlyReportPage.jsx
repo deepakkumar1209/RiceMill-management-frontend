@@ -511,7 +511,7 @@ export default function MonthlyReportPage() {
         {
           label: "Variety",
           align: "center",
-          render: (row) => `<span class="badge ${row.variety === "A" ? "badge-grade-a" : "badge-common-b"}">${row.variety === "A" ? "Grade A" : row.variety === "B" ? "Common B" : (row.variety || "A")}</span>`,
+          render: () => `<span class="badge badge-common-b">Common</span>`,
         },
         {
           label: "Inward Wt (Kg)",
@@ -2008,7 +2008,7 @@ export default function MonthlyReportPage() {
                         </TableCell>
                         <TableCell>
                           <Chip
-                            label={row.variety === "A" ? "Grade A" : row.variety === "B" ? "Common B" : `Variety ${row.variety || "A"}`}
+                            label="Common"
                             size="small"
                             variant="outlined"
                             sx={{
@@ -2421,7 +2421,7 @@ export default function MonthlyReportPage() {
 
                           <TableCell>
                             <Chip
-                              label={row.variety === "A" ? "Grade A" : row.variety === "B" ? "Common B" : `Variety ${row.variety || "A"}`}
+                              label="Common"
                               size="small"
                               variant="outlined"
                               sx={{

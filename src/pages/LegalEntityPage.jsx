@@ -7,6 +7,7 @@ import {
   Grid,
   TextField,
   Button,
+  IconButton,
   MenuItem,
   Snackbar,
   Alert,
@@ -17,6 +18,9 @@ import {
   TableHead,
   TableRow,
 } from "@mui/material";
+
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
 
 import Sidebar from "../components/Sidebar";
 
@@ -381,35 +385,27 @@ const resetForm = () => {
               </TableCell>
 
               <TableCell>
-                <Button
-                  size="small"
-                  variant="contained"
-                  sx={{
-                    mr: 1,
-                    bgcolor:
-                      "#111827",
-                  }}
+                <IconButton
+                  color="primary"
                   onClick={() =>
                     handleEdit(
                       row
                     )
                   }
                 >
-                  Edit
-                </Button>
+                  <EditIcon />
+                </IconButton>
 
-                <Button
-                  size="small"
+                <IconButton
                   color="error"
-                  variant="contained"
                   onClick={() =>
                     handleDelete(
                       row._id
                     )
                   }
                 >
-                  Delete
-                </Button>
+                  <DeleteIcon />
+                </IconButton>
               </TableCell>
             </TableRow>
           )

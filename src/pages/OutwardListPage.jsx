@@ -8,6 +8,7 @@ import {
   Paper,
   Typography,
   Button,
+  IconButton,
   Snackbar,
   Alert,
   Table,
@@ -21,6 +22,8 @@ import {
 } from "@mui/material";
 
 import SearchIcon from "@mui/icons-material/Search";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
 
 import Sidebar from "../components/Sidebar";
 import { useNavigate } from "react-router-dom";
@@ -29,6 +32,13 @@ import {
   getOutwards,
   deleteOutward,
 } from "../services/outwardService";
+
+const headerCellSx = {
+  fontWeight: 700,
+  textAlign: "center",
+  whiteSpace: "nowrap",
+};
+
 export default function OutwardListPage() {
 
 const navigate = useNavigate();
@@ -137,7 +147,7 @@ const handlePrintOutwards = () => {
       {
         label: "Variety",
         align: "center",
-        render: (r) => `<span class="badge ${r.variety === "A" ? "badge-grade-a" : "badge-common-b"}">${r.variety === "A" ? "Grade A" : r.variety === "B" ? "Common B" : (r.variety || "Grade A")}</span>`,
+        render: () => `<span class="badge badge-common-b">Common</span>`,
       },
       {
         label: "Net Wt (Kg)",
@@ -195,46 +205,32 @@ return (
     boxSizing: "border-box",
   }}
 >
- <Paper
+<Box
   sx={{
-    width: "100%",
-    p: { xs: 2, sm: 3, md: 4 },
     mb: 3,
-    borderRadius: "20px",
-    border: "1px solid #E5E7EB",
-    boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    flexWrap: "nowrap",
+    gap: 2,
   }}
 >
+  <Typography
+    variant="h6"
+    fontWeight={600}
+  >
+    Outward Records
+  </Typography>
 
-<Typography
-variant="h4"
-fontWeight={700}
->
-Outward List
-
-</Typography>
-
-<Typography
-sx={{
-color:"#6B7280",
-mt:1
-}}
->
-View and manage outward entries
-
-</Typography>
-
-</Paper>
-<Paper
-  sx={{
-    p: 3,
-    mb: 3,
-    width: "100%",
-    borderRadius: "20px",
-  }}
->
-
-<TextField
+  <Paper
+    sx={{
+      p: 3,
+      mb: 3,
+      width: "100%",
+      borderRadius: "20px",
+    }}
+  >
+  <TextField
 
 fullWidth
 
@@ -265,24 +261,7 @@ startAdornment:(
 >
 
 </TextField>
-
-</Paper>
-<Box
-  sx={{
-    mb: 3,
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: 2,
-  }}
->
-  <Typography
-    variant="h6"
-    fontWeight={600}
-  >
-   Outward Records
-  </Typography>
+  </Paper>
 
   <Box
     sx={{
@@ -353,86 +332,84 @@ startAdornment:(
 
 <TableRow>
 
-<TableCell sx={{fontWeight:700}}>
+<TableCell sx={headerCellSx}>
 Issue Date
 </TableCell>
 
-<TableCell sx={{fontWeight:700}}>
+<TableCell sx={headerCellSx}>
 Issue No
 </TableCell>
 
-<TableCell sx={{fontWeight:700}}>
+<TableCell sx={headerCellSx}>
 Ack Date
 </TableCell>
 
-<TableCell sx={{fontWeight:700}}>
+<TableCell sx={headerCellSx}>
 Ack No
 </TableCell>
 
-<TableCell sx={{fontWeight:700}}>
+<TableCell sx={headerCellSx}>
 Item
 </TableCell>
 
-<TableCell sx={{fontWeight:700}}>
+<TableCell sx={headerCellSx}>
 Lorry No
 </TableCell>
 
-<TableCell sx={{fontWeight:700}}>
+<TableCell sx={headerCellSx}>
 Place Of Deposit
 </TableCell>
 
-<TableCell sx={{fontWeight:700}}>
+<TableCell sx={headerCellSx}>
 Sample No
 </TableCell>
 
-<TableCell sx={{fontWeight:700}}>
+<TableCell sx={headerCellSx}>
 Variety
 </TableCell>
 
-<TableCell sx={{fontWeight:700}}>
+<TableCell sx={headerCellSx}>
 Total Net Weight
 </TableCell>
 
-<TableCell sx={{fontWeight:700}}>
+<TableCell sx={headerCellSx}>
 Balance Rice Due
 </TableCell>
 
-<TableCell sx={{fontWeight:700}}>
+<TableCell sx={headerCellSx}>
 ONBG
 </TableCell>
 
-<TableCell sx={{fontWeight:700}}>
+<TableCell sx={headerCellSx}>
 SSG
 </TableCell>
 
-<TableCell sx={{fontWeight:700}}>
+<TableCell sx={headerCellSx}>
 SWP
 </TableCell>
 
-<TableCell sx={{fontWeight:700}}>
+<TableCell sx={headerCellSx}>
 USB
 </TableCell>
 
-<TableCell sx={{fontWeight:700}}>
+<TableCell sx={headerCellSx}>
 No Of Bags
 </TableCell>
 
-<TableCell sx={{fontWeight:700}}>
+<TableCell sx={headerCellSx}>
 Total Bags
 </TableCell>
 
-<TableCell sx={{fontWeight:700}}>
+<TableCell sx={headerCellSx}>
 Balance Bags
 </TableCell>
 
-<TableCell
-align="center"
-sx={{fontWeight:700}}
->
-
-Actions
-
-</TableCell>
+    <TableCell
+      align="center"
+      sx={headerCellSx}
+    >
+      Actions
+    </TableCell>
 
 </TableRow>
 
@@ -444,7 +421,7 @@ Actions
 
 <TableRow key={row._id} hover>
 
-<TableCell>
+<TableCell sx={{ whiteSpace: "nowrap" }}>
 {row.issueDate
 ? new Date(row.issueDate).toLocaleDateString("en-GB")
 : "-"}
@@ -454,7 +431,7 @@ Actions
 {row.issueNumber}
 </TableCell>
 
-<TableCell>
+<TableCell sx={{ whiteSpace: "nowrap" }}>
 {row.acknowledgeDate
 ? new Date(row.acknowledgeDate).toLocaleDateString("en-GB")
 : "-"}
@@ -481,7 +458,7 @@ Actions
 </TableCell>
 
 <TableCell>
-{row.variety === "A" ? "Grade A" : row.variety === "B" ? "Common B" : (row.variety || "Grade A")}
+Common
 </TableCell>
 
 <TableCell>
@@ -522,31 +499,23 @@ Actions
 
 <TableCell align="center">
 
-<Button
-variant="contained"
-size="small"
-sx={{
-mr:1,
-bgcolor:"#111827",
-textTransform:"none",
-}}
+<IconButton
+color="primary"
 onClick={()=>handleEdit(row._id)}
 >
 
-Edit
+<EditIcon />
 
-</Button>
+</IconButton>
 
-<Button
-variant="contained"
+<IconButton
 color="error"
-size="small"
 onClick={()=>handleDelete(row._id)}
 >
 
-Delete
+<DeleteIcon />
 
-</Button>
+</IconButton>
 
 </TableCell>
 

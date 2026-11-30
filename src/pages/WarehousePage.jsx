@@ -7,6 +7,7 @@ import {
   Grid,
   TextField,
   Button,
+  IconButton,
   MenuItem,
   Snackbar,
   Alert,
@@ -17,6 +18,9 @@ import {
   TableHead,
   TableRow,
 } from "@mui/material";
+
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
 
 import Sidebar from "../components/Sidebar";
 
@@ -443,35 +447,27 @@ const handleSubmit =
               </TableCell>
 
               <TableCell>
-                <Button
-                  variant="contained"
-                  size="small"
-                  sx={{
-                    mr: 1,
-                    bgcolor:
-                      "#111827",
-                  }}
+                <IconButton
+                  color="primary"
                   onClick={() =>
                     handleEdit(
                       warehouse
                     )
                   }
-                >     
-                  Edit
-                </Button>
+                >
+                  <EditIcon />
+                </IconButton>
 
-                <Button
+                <IconButton
                   color="error"
-                  variant="contained"
-                  size="small"
                   onClick={() =>
                     handleDelete(
                       warehouse._id
                     )
                   }
                 >
-                  Delete
-                </Button>
+                  <DeleteIcon />
+                </IconButton>
               </TableCell>
             </TableRow>
           )

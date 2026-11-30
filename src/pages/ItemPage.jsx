@@ -10,6 +10,7 @@ import {
   Grid,
   TextField,
   Button,
+  IconButton,
   Snackbar,
   Alert,
   Table,
@@ -20,6 +21,9 @@ import {
   TableRow,
   MenuItem,
 } from "@mui/material";
+
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
 
 import Sidebar from "../components/Sidebar";
 
@@ -373,26 +377,18 @@ const [formData, setFormData] = useState({
 </TableCell>
 
                       <TableCell>
-                        <Button
-                          size="small"
-                          variant="contained"
-                          sx={{
-                            mr: 1,
-                            bgcolor:
-                              "#111827",
-                          }}
+                        <IconButton
+                          color="primary"
                           onClick={() =>
                             handleEdit(
                               item
                             )
                           }
                         >
-                          Edit
-                        </Button>
+                          <EditIcon />
+                        </IconButton>
 
-                        <Button
-                          size="small"
-                          variant="contained"
+                        <IconButton
                           color="error"
                           onClick={() =>
                             handleDelete(
@@ -400,8 +396,8 @@ const [formData, setFormData] = useState({
                             )
                           }
                         >
-                          Delete
-                        </Button>
+                          <DeleteIcon />
+                        </IconButton>
                       </TableCell>
                     </TableRow>
                   )
