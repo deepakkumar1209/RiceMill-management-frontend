@@ -29,6 +29,13 @@ import {
   getInwards,
   deleteInward,
 } from "../services/inwardService";
+
+const headerCellSx = {
+  fontWeight: 700,
+  textAlign: "center",
+  whiteSpace: "nowrap",
+};
+
 export default function InwardListPage() {
 
 const navigate = useNavigate();
@@ -348,6 +355,8 @@ startAdornment:(
   sx={{
     width: "100%",
     overflowX: "auto",
+    overflowY: "auto",
+    maxHeight: 600,
   }}
 >
   <Table
@@ -360,45 +369,45 @@ startAdornment:(
     <TableHead>
   <TableRow>
 
-    <TableCell sx={{ fontWeight: 700 }}>Issue Date</TableCell>
+    <TableCell sx={headerCellSx}>Issue Date</TableCell>
 
-    <TableCell sx={{ fontWeight: 700 }}>Ack Date</TableCell>
+    <TableCell sx={headerCellSx}>Ack Date</TableCell>
 
-    <TableCell sx={{ fontWeight: 700 }}>Ack No</TableCell>
+    <TableCell sx={headerCellSx}>Ack No</TableCell>
 
-    <TableCell sx={{ fontWeight: 700 }}>Issue Memo</TableCell>
+    <TableCell sx={headerCellSx}>Issue Memo</TableCell>
 
-    <TableCell sx={{ fontWeight: 700 }}>Item</TableCell>
+    <TableCell sx={headerCellSx}>Item</TableCell>
 
-    <TableCell sx={{ fontWeight: 700 }}>Godown</TableCell>
+    <TableCell sx={headerCellSx}>Godown</TableCell>
 
-    <TableCell sx={{ fontWeight: 700 }}>Warehouse</TableCell>
+    <TableCell sx={headerCellSx}>Warehouse</TableCell>
 
-    <TableCell sx={{ fontWeight: 700 }}>Lorry No</TableCell>
+    <TableCell sx={headerCellSx}>Lorry No</TableCell>
 
-    <TableCell sx={{ fontWeight: 700 }}>Variety</TableCell>
+    <TableCell sx={headerCellSx}>Variety</TableCell>
 
-    <TableCell sx={{ fontWeight: 700 }}>Total Net Weight</TableCell>
+    <TableCell sx={headerCellSx}>Total Net Weight</TableCell>
 
-    <TableCell sx={{ fontWeight: 700 }}>NBG</TableCell>
+    <TableCell sx={headerCellSx}>NBG</TableCell>
 
-    <TableCell sx={{ fontWeight: 700 }}>ONB</TableCell>
+    <TableCell sx={headerCellSx}>ONB</TableCell>
 
-    <TableCell sx={{ fontWeight: 700 }}>SSG</TableCell>
+    <TableCell sx={headerCellSx}>SSG</TableCell>
 
-    <TableCell sx={{ fontWeight: 700 }}>SWP</TableCell>
+    <TableCell sx={headerCellSx}>SWP</TableCell>
 
-    <TableCell sx={{ fontWeight: 700 }}>USB</TableCell>
+    <TableCell sx={headerCellSx}>USB</TableCell>
 
-    <TableCell sx={{ fontWeight: 700 }}>Total Bags</TableCell>
+    <TableCell sx={headerCellSx}>Total Bags</TableCell>
 
-    <TableCell sx={{ fontWeight: 700 }}>Rice Outturn</TableCell>
+    <TableCell sx={headerCellSx}>Rice Outturn</TableCell>
 
-    <TableCell sx={{ fontWeight: 700 }}>Rice Due</TableCell>
+    <TableCell sx={headerCellSx}>Rice Due</TableCell>
 
     <TableCell
       align="center"
-      sx={{ fontWeight: 700 }}
+      sx={headerCellSx}
     >
       Actions
     </TableCell>
