@@ -289,6 +289,13 @@ export default function MonthlyReportPage() {
     );
   }, [report]);
 
+  const totalPaddyDeduction = useMemo(() => {
+    return (report?.breakdown || []).reduce(
+      (sum, entry) => sum + (Number(entry.paddyEquivalent) || 0),
+      0
+    );
+  }, [report]);
+
   // ===========================
   // EXCEL EXPORT
   // ===========================
@@ -848,11 +855,30 @@ export default function MonthlyReportPage() {
                       {report.summary?.totalOutwardWeight ?? 0}
                       <Typography
                         component="span"
+                        variant="h4"
+                        fontWeight={700}
+                        color="#1E40AF"
+                        sx={{ mx: 0.75, lineHeight: 1 }}
+                      >
+                        /
+                      </Typography>
+                      {totalPaddyDeduction.toLocaleString()}
+                      <Typography
+                        component="span"
                         variant="body2"
                         color="#1E40AF"
                         ml={1}
                       >
                         Kg
+                      </Typography>
+                      <Typography
+                        component="span"
+                        variant="caption"
+                        color="#1E40AF"
+                        display="block"
+                        sx={{ opacity: 0.75 }}
+                      >
+                        Out / Paddy Deduction
                       </Typography>
                     </Typography>
 
