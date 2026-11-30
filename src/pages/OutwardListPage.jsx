@@ -19,6 +19,7 @@ import {
   TableRow,
   TextField,
   InputAdornment,
+  Chip,
 } from "@mui/material";
 
 import SearchIcon from "@mui/icons-material/Search";
@@ -38,6 +39,23 @@ const headerCellSx = {
   textAlign: "center",
   whiteSpace: "nowrap",
 };
+
+const getVarietyInfo = (variety) =>
+  variety === "B"
+    ? {
+        label: "Common",
+        bg: "#F5F3FF",
+        color: "#6D28D9",
+        border: "#DDD6FE",
+        badgeClass: "badge-common-b",
+      }
+    : {
+        label: "Grade A",
+        bg: "#EFF6FF",
+        color: "#1D4ED8",
+        border: "#BFDBFE",
+        badgeClass: "badge-grade-a",
+      };
 
 export default function OutwardListPage() {
 
@@ -147,7 +165,10 @@ const handlePrintOutwards = () => {
       {
         label: "Variety",
         align: "center",
-        render: () => `<span class="badge badge-common-b">Common</span>`,
+        render: (r) => {
+          const variety = getVarietyInfo(r.variety);
+          return `<span class="badge ${variety.badgeClass}">${variety.label}</span>`;
+        },
       },
       {
         label: "Net Wt (Kg)",
@@ -458,7 +479,17 @@ Balance Bags
 </TableCell>
 
 <TableCell>
-Common
+<Chip
+label={getVarietyInfo(row.variety).label}
+size="small"
+sx={{
+  fontWeight: 700,
+  fontSize: "0.78rem",
+  bgcolor: getVarietyInfo(row.variety).bg,
+  color: getVarietyInfo(row.variety).color,
+  border: `1px solid ${getVarietyInfo(row.variety).border}`,
+}}
+/>
 </TableCell>
 
 <TableCell>

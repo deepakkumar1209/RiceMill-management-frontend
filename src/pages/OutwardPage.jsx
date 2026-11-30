@@ -455,9 +455,7 @@ spacing={3}
   />
 </Grid>
 
-{/* Variety */}
-
-<Grid size={{ xs: 12, md: 4 }}>
+<Grid size={{ xs: 12, md: 3 }}>
   <TextField
     select
     fullWidth
@@ -471,7 +469,7 @@ spacing={3}
     </MenuItem>
 
     <MenuItem value="B">
-      Common B
+      Common
     </MenuItem>
   </TextField>
 </Grid>

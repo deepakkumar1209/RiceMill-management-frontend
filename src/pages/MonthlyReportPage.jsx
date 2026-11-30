@@ -59,8 +59,21 @@ export default function MonthlyReportPage() {
   // ===========================
   // STATES
   // ===========================
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
+  const [fromDate, setFromDate] = useState(() => {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    return `${now.getFullYear()}-${month}-01`;
+  });
+  const [toDate, setToDate] = useState(() => {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const lastDay = new Date(
+      now.getFullYear(),
+      now.getMonth() + 1,
+      0
+    ).getDate();
+    return `${now.getFullYear()}-${month}-${String(lastDay).padStart(2, "0")}`;
+  });
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(false);
   const [closing, setClosing] = useState(false);
