@@ -1,6 +1,7 @@
 import React, {
   useState,
   useMemo,
+  useEffect,
 } from "react";
 
 import {
@@ -49,6 +50,7 @@ import * as XLSX from "xlsx";
 
 import Sidebar from "../components/Sidebar";
 import { printTable } from "../utils/printTable";
+import { getStockKpis } from "../utils/reportKpis";
 
 import {
   getMonthlyReport,
@@ -100,12 +102,21 @@ export default function MonthlyReportPage() {
       const data = await getMonthlyReport(fromDate, toDate);
       setReport(data);
     } catch (error) {
-      console.log(error);
-      alert("Unable to generate report.");
+      console.log("Monthly report fetch error:", error);
+      const errorMsg =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Unable to generate report.";
+      alert(errorMsg);
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    handleGenerate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // ===========================
   // CLOSE MONTH
@@ -289,12 +300,9 @@ export default function MonthlyReportPage() {
     );
   }, [report]);
 
-  const totalPaddyDeduction = useMemo(() => {
-    return (report?.breakdown || []).reduce(
-      (sum, entry) => sum + (Number(entry.paddyEquivalent) || 0),
-      0
-    );
-  }, [report]);
+  // KPI totals derived from real backend report rows
+  const kpis = useMemo(() => getStockKpis(report), [report]);
+
 
   // ===========================
   // EXCEL EXPORT
@@ -531,7 +539,12 @@ export default function MonthlyReportPage() {
         {
           label: "Variety",
           align: "center",
-          render: () => `<span class="badge badge-common-b">Common</span>`,
+          render: (row) => {
+            const v = row.variety || "A";
+            const label = v === "A" ? "Grade A" : v === "B" ? "Common B" : v;
+            const cls = v === "A" ? "badge-grade-a" : "badge-common-b";
+            return `<span class="badge ${cls}">${label}</span>`;
+          },
         },
         {
           label: "Inward Wt (Kg)",
@@ -697,13 +710,11 @@ export default function MonthlyReportPage() {
         </Paper>
 
         {/* ==========================================
-            REPORT CONTENT
+            KPI CARDS (ALWAYS VISIBLE)
         =========================================== */}
-        {report && (
-          <>
-            {/* ==========================
-                1. OVERALL KPI CARDS
-            =========================== */}
+        {/* ==========================
+            1. OVERALL KPI CARDS
+        =========================== */}
             <Typography
               variant="h5"
               fontWeight={700}
@@ -741,7 +752,7 @@ export default function MonthlyReportPage() {
                       mt={2}
                       color="#111827"
                     >
-                      {report.opening?.weight ?? 0}
+                      {kpis.openingWeight.toLocaleString()}
                       <Typography
                         component="span"
                         variant="body2"
@@ -753,7 +764,7 @@ export default function MonthlyReportPage() {
                     </Typography>
 
                     <Typography color="text.secondary" mt={0.5} fontWeight={600}>
-                      {report.opening?.bags ?? 0} Bags
+                      {kpis.openingBags.toLocaleString()} Bags
                     </Typography>
                   </CardContent>
                 </Card>
@@ -788,7 +799,7 @@ export default function MonthlyReportPage() {
                       mt={2}
                       color="#166534"
                     >
-                      {report.summary?.totalInwardWeight ?? 0}
+                      {kpis.inwardWeight.toLocaleString()}
                       <Typography
                         component="span"
                         variant="body2"
@@ -806,10 +817,10 @@ export default function MonthlyReportPage() {
                       mt={0.5}
                     >
                       <Typography color="#166534" fontWeight={600}>
-                        {report.summary?.totalInwardBags ?? 0} Bags
+                        {kpis.inwardBags.toLocaleString()} Bags
                       </Typography>
                       <Chip
-                        label={`${report.summary?.totalInwardCount ?? 0} Inwards`}
+                        label={`${kpis.inwardCount.toLocaleString()} Inwards`}
                         size="small"
                         sx={{
                           bgcolor: "#DCFCE7",
@@ -852,7 +863,7 @@ export default function MonthlyReportPage() {
                       mt={2}
                       color="#1E40AF"
                     >
-                      {report.summary?.totalOutwardWeight ?? 0}
+                      {kpis.outwardWeight.toLocaleString()}
                       <Typography
                         component="span"
                         variant="h4"
@@ -862,7 +873,7 @@ export default function MonthlyReportPage() {
                       >
                         /
                       </Typography>
-                      {totalPaddyDeduction.toLocaleString()}
+                      {kpis.paddyDeduction.toLocaleString()}
                       <Typography
                         component="span"
                         variant="body2"
@@ -889,10 +900,10 @@ export default function MonthlyReportPage() {
                       mt={0.5}
                     >
                       <Typography color="#1E40AF" fontWeight={600}>
-                        {report.summary?.totalOutwardBags ?? 0} Bags
+                        {kpis.outwardBags.toLocaleString()} Bags
                       </Typography>
                       <Chip
-                        label={`${report.summary?.totalOutwardCount ?? 0} Outwards`}
+                        label={`${kpis.outwardCount.toLocaleString()} Outwards`}
                         size="small"
                         sx={{
                           bgcolor: "#DBEAFE",
@@ -935,7 +946,7 @@ export default function MonthlyReportPage() {
                       mt={2}
                       color="#FFFFFF"
                     >
-                      {report.summary?.closingWeight ?? 0}
+                      {kpis.closingWeight.toLocaleString()}
                       <Typography
                         component="span"
                         variant="body2"
@@ -947,16 +958,18 @@ export default function MonthlyReportPage() {
                     </Typography>
 
                     <Typography color="#10B981" mt={0.5} fontWeight={600}>
-                      {report.summary?.closingBags ?? 0} Bags
+                      {kpis.closingBags.toLocaleString()} Bags
                     </Typography>
                   </CardContent>
                 </Card>
               </Grid>
             </Grid>
 
-            {/* ========================================================
-                2. DEDICATED VARIETY SUMMARY SECTION (VARIETY A & VARIETY B)
-            ========================================================= */}
+            {report && (
+              <>
+                {/* ========================================================
+                    2. DEDICATED VARIETY SUMMARY SECTION (VARIETY A & VARIETY B)
+                ========================================================= */}
             <Box sx={{ mt: 6, mb: 3 }}>
               <Stack direction="row" alignItems="center" spacing={1.5}>
                 <AccountBalanceIcon sx={{ color: "#111827", fontSize: 28 }} />
@@ -2047,7 +2060,13 @@ export default function MonthlyReportPage() {
                         </TableCell>
                         <TableCell>
                           <Chip
-                            label="Common"
+                            label={
+                              row.variety === "A"
+                                ? "Grade A"
+                                : row.variety === "B"
+                                ? "Common B"
+                                : row.variety || "A"
+                            }
                             size="small"
                             variant="outlined"
                             sx={{
@@ -2068,29 +2087,29 @@ export default function MonthlyReportPage() {
                           />
                         </TableCell>
                         <TableCell align="right">
-                          {row.openingWeight}
+                          {row.openingWeight ?? 0}
                         </TableCell>
                         <TableCell align="right">
-                          {row.openingBags}
+                          {row.openingBags ?? 0}
                         </TableCell>
                         <TableCell
                           align="right"
                           sx={{ color: "#166534", fontWeight: 600 }}
                         >
-                          {row.inwardWeight}
+                          {row.inwardWeight ?? 0}
                         </TableCell>
                         <TableCell align="right">
-                          {row.inwardBags}
+                          {row.inwardBags ?? 0}
                         </TableCell>
                         <TableCell align="center">
                           <Chip
-                            label={row.inwardCount}
+                            label={row.inwardCount ?? 0}
                             size="small"
                             sx={{
                               bgcolor:
-                                row.inwardCount > 0 ? "#DCFCE7" : "#F3F4F6",
+                                (row.inwardCount ?? 0) > 0 ? "#DCFCE7" : "#F3F4F6",
                               color:
-                                row.inwardCount > 0 ? "#166534" : "#9CA3AF",
+                                (row.inwardCount ?? 0) > 0 ? "#166534" : "#9CA3AF",
                               fontWeight: 600,
                             }}
                           />
@@ -2099,20 +2118,20 @@ export default function MonthlyReportPage() {
                           align="right"
                           sx={{ color: "#1E40AF", fontWeight: 600 }}
                         >
-                          {row.outwardWeight}
+                          {row.outwardWeight ?? 0}
                         </TableCell>
                         <TableCell align="right">
-                          {row.outwardBags}
+                          {row.outwardBags ?? 0}
                         </TableCell>
                         <TableCell align="center">
                           <Chip
-                            label={row.outwardCount}
+                            label={row.outwardCount ?? 0}
                             size="small"
                             sx={{
                               bgcolor:
-                                row.outwardCount > 0 ? "#DBEAFE" : "#F3F4F6",
+                                (row.outwardCount ?? 0) > 0 ? "#DBEAFE" : "#F3F4F6",
                               color:
-                                row.outwardCount > 0 ? "#1E40AF" : "#9CA3AF",
+                                (row.outwardCount ?? 0) > 0 ? "#1E40AF" : "#9CA3AF",
                               fontWeight: 600,
                             }}
                           />
@@ -2121,13 +2140,13 @@ export default function MonthlyReportPage() {
                           align="right"
                           sx={{ fontWeight: 700, color: "#111827" }}
                         >
-                          {row.closingWeight}
+                          {row.closingWeight ?? 0}
                         </TableCell>
                         <TableCell
                           align="right"
                           sx={{ fontWeight: 700, color: "#111827" }}
                         >
-                          {row.closingBags}
+                          {row.closingBags ?? 0}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -2460,7 +2479,13 @@ export default function MonthlyReportPage() {
 
                           <TableCell>
                             <Chip
-                              label="Common"
+                              label={
+                                row.variety === "A"
+                                  ? "Grade A"
+                                  : row.variety === "B"
+                                  ? "Common B"
+                                  : row.variety || "A"
+                              }
                               size="small"
                               variant="outlined"
                               sx={{

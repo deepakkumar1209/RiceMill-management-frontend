@@ -32,6 +32,7 @@ import { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { getUsers } from "../services/userService";
 import { getMonthlyReport } from "../services/monthlyReportService";
+import { getStockKpis } from "../utils/reportKpis";
 
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -107,6 +108,9 @@ export default function DashboardPage() {
       isMounted = false;
     };
   }, [navigate]);
+
+  // KPI totals derived from real backend report rows
+  const kpis = useMemo(() => getStockKpis(report), [report]);
 
   // Totals for the Item & Bag Breakdown Table
   const tableTotals = useMemo(() => {
@@ -317,7 +321,7 @@ export default function DashboardPage() {
           </Box>
         )}
 
-        {!loadingReport && report && (
+        {!loadingReport && (
           <>
             {/* ========================================================
                 2. OVERALL STOCK MOVEMENT (4 CARDS - EXACTLY LIKE IMAGE 1)
@@ -352,14 +356,14 @@ export default function DashboardPage() {
                     </Stack>
 
                     <Typography variant="h4" fontWeight={800} mt={2} color="#111827">
-                      {(report.opening?.weight ?? 0).toLocaleString()}
+                      {kpis.openingWeight.toLocaleString()}
                       <Typography component="span" variant="body2" color="text.secondary" ml={0.75} fontWeight={600}>
                         Kg
                       </Typography>
                     </Typography>
 
                     <Typography color="text.secondary" mt={0.75} fontWeight={600} fontSize="0.95rem">
-                      {(report.opening?.bags ?? 0).toLocaleString()} Bags
+                      {kpis.openingBags.toLocaleString()} Bags
                     </Typography>
                   </CardContent>
                 </Card>
@@ -385,7 +389,7 @@ export default function DashboardPage() {
                     </Stack>
 
                     <Typography variant="h4" fontWeight={800} mt={2} color="#166534">
-                      +{(report.summary?.totalInwardWeight ?? 0).toLocaleString()}
+                      +{kpis.inwardWeight.toLocaleString()}
                       <Typography component="span" variant="body2" color="#166534" ml={0.75} fontWeight={700}>
                         Kg
                       </Typography>
@@ -393,10 +397,10 @@ export default function DashboardPage() {
 
                     <Stack direction="row" justifyContent="space-between" alignItems="center" mt={0.75}>
                       <Typography color="#166534" fontWeight={700} fontSize="0.95rem">
-                        +{(report.summary?.totalInwardBags ?? 0).toLocaleString()} Bags
+                        +{kpis.inwardBags.toLocaleString()} Bags
                       </Typography>
                       <Chip
-                        label={`${report.summary?.totalInwardCount ?? 0} Inward${(report.summary?.totalInwardCount ?? 0) === 1 ? "" : "s"}`}
+                        label={`${kpis.inwardCount} Inward${kpis.inwardCount === 1 ? "" : "s"}`}
                         size="small"
                         sx={{
                           bgcolor: "#DCFCE7",
@@ -431,7 +435,7 @@ export default function DashboardPage() {
                     </Stack>
 
                     <Typography variant="h4" fontWeight={800} mt={2} color="#1E40AF">
-                      -{(report.summary?.totalOutwardWeight ?? 0).toLocaleString()}
+                      -{kpis.outwardWeight.toLocaleString()}
                       <Typography component="span" variant="body2" color="#1E40AF" ml={0.75} fontWeight={700}>
                         Kg
                       </Typography>
@@ -439,10 +443,10 @@ export default function DashboardPage() {
 
                     <Stack direction="row" justifyContent="space-between" alignItems="center" mt={0.75}>
                       <Typography color="#1E40AF" fontWeight={700} fontSize="0.95rem">
-                        -{(report.summary?.totalOutwardBags ?? 0).toLocaleString()} Bags
+                        -{kpis.outwardBags.toLocaleString()} Bags
                       </Typography>
                       <Chip
-                        label={`${report.summary?.totalOutwardCount ?? 0} Outward${(report.summary?.totalOutwardCount ?? 0) === 1 ? "" : "s"}`}
+                        label={`${kpis.outwardCount} Outward${kpis.outwardCount === 1 ? "" : "s"}`}
                         size="small"
                         sx={{
                           bgcolor: "#DBEAFE",
@@ -477,24 +481,26 @@ export default function DashboardPage() {
                     </Stack>
 
                     <Typography variant="h4" fontWeight={800} mt={2} color="#FFFFFF">
-                      {(report.summary?.closingWeight ?? 0).toLocaleString()}
+                      {kpis.closingWeight.toLocaleString()}
                       <Typography component="span" variant="body2" color="#9CA3AF" ml={0.75} fontWeight={600}>
                         Kg
                       </Typography>
                     </Typography>
 
                     <Typography color="#10B981" mt={0.75} fontWeight={700} fontSize="0.95rem">
-                      {(report.summary?.closingBags ?? 0).toLocaleString()} Bags
+                      {kpis.closingBags.toLocaleString()} Bags
                     </Typography>
                   </CardContent>
                 </Card>
               </Grid>
             </Grid>
 
-            {/* ========================================================
-                3. ITEM & VARIETY STOCK TABLE (WITH SEPARATE KG & BAG COUNTS)
-                User Request: item name variety then kg and each bag count and total bag count
-            ========================================================= */}
+            {report && (
+              <>
+                {/* ========================================================
+                    3. ITEM & VARIETY STOCK TABLE (WITH SEPARATE KG & BAG COUNTS)
+                    User Request: item name variety then kg and each bag count and total bag count
+                ========================================================= */}
             <Paper
               sx={{
                 mb: 5,
@@ -911,6 +917,8 @@ export default function DashboardPage() {
                   );
                 })}
             </Grid>
+              </>
+            )}
           </>
         )}
       </Box>
