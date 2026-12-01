@@ -46,6 +46,14 @@ const [items, setItems] = useState([]);
 
 const [vehicles, setVehicles] = useState([]);
 
+const calculateDue = (weight, itemName, itemsList = items) => {
+  const numWeight = Number(weight || 0);
+  if (numWeight <= 0) return "";
+  const selectedItem = (itemsList || []).find((i) => i.itemName === itemName);
+  const outturn = Number(selectedItem?.outlet || 68);
+  return String(Number(((numWeight * outturn) / 100).toFixed(2)));
+};
+
 const [formData, setFormData] = useState({
   issueDate: new Date().toISOString().substring(0, 10),
   issueNumber: "",
@@ -89,18 +97,15 @@ const loadMasters = async () => {
       setFormData((prev) => {
         const defaultItem = itemData.length > 0 ? itemData[0] : null;
         const defaultVehicle = vehicleData.length > 0 ? vehicleData[0] : null;
-
         const selectedItemName = prev.item || (defaultItem ? defaultItem.itemName : "");
-        const currentItem = itemData.find((i) => i.itemName === selectedItemName) || defaultItem;
-        const outturn = Number(currentItem?.outlet || 100);
-        const weight = Number(prev.totalNetWeight || 0);
-        const due = weight > 0 ? Number(((weight * outturn) / 100).toFixed(2)) : "";
+        const selectedLorry = prev.lorryNo || (defaultVehicle ? defaultVehicle.vehicleNumber : "");
+        const due = calculateDue(prev.totalNetWeight, selectedItemName, itemData);
 
         return {
           ...prev,
           item: selectedItemName,
-          lorryNo: prev.lorryNo || (defaultVehicle ? defaultVehicle.vehicleNumber : ""),
-          balanceRiceDue: prev.balanceRiceDue !== "" ? prev.balanceRiceDue : (due !== "" ? String(due) : ""),
+          lorryNo: selectedLorry,
+          balanceRiceDue: prev.balanceRiceDue !== "" ? prev.balanceRiceDue : (due !== "" ? due : ""),
         };
       });
     }
@@ -142,11 +147,7 @@ const handleChange = (e) => {
   };
 
   if (name === "totalNetWeight") {
-    const weight = Number(value || 0);
-    const selectedItem = items.find((i) => i.itemName === updated.item);
-    const outturn = Number(selectedItem?.outlet || 100);
-    const calculatedDue = weight > 0 ? Number(((weight * outturn) / 100).toFixed(2)) : "";
-    updated.balanceRiceDue = calculatedDue !== "" ? String(calculatedDue) : "";
+    updated.balanceRiceDue = calculateDue(value, updated.item);
   }
 
   const bags =
@@ -195,10 +196,8 @@ const resetForm = () => {
 const handleSubmit = async () => {
   try {
     const totalWeight = Number(formData.totalNetWeight || 0);
-    const selectedItem = items.find((i) => i.itemName === formData.item);
-    const outturn = Number(selectedItem?.outlet || 100);
-    const calculatedDue = totalWeight > 0 ? Number(((totalWeight * outturn) / 100).toFixed(2)) : 0;
-    const balanceDue = Number(formData.balanceRiceDue || calculatedDue);
+    const calculatedDue = calculateDue(totalWeight, formData.item);
+    const balanceDue = Number(formData.balanceRiceDue !== "" ? formData.balanceRiceDue : (calculatedDue || 0));
 
     const bags =
       Number(formData.onbg || 0) +
@@ -377,14 +376,9 @@ spacing={3}
     }
     onChange={(event, newValue) => {
       const selectedName = newValue ? newValue.itemName : "";
-      const outturn = Number(newValue?.outlet || 100);
-      const weight = Number(formData.totalNetWeight || 0);
-      const calculatedDue = weight > 0 ? Number(((weight * outturn) / 100).toFixed(2)) : "";
-
       setFormData((prev) => ({
         ...prev,
         item: selectedName,
-        balanceRiceDue: calculatedDue !== "" ? String(calculatedDue) : "",
       }));
     }}
     renderInput={(params) => (
@@ -417,9 +411,7 @@ spacing={3}
     onChange={(event, newValue) =>
       setFormData((prev) => ({
         ...prev,
-        lorryNo: newValue
-          ? newValue.vehicleNumber
-          : "",
+        lorryNo: newValue ? newValue.vehicleNumber : "",
       }))
     }
     renderInput={(params) => (
@@ -496,10 +488,8 @@ spacing={3}
     label="Balance Rice Due"
     name="balanceRiceDue"
     value={formData.balanceRiceDue}
-    helperText="Auto-calculated from Total Net Weight & Item Outturn"
-    InputProps={{
-      readOnly: true,
-    }}
+    onChange={handleChange}
+    helperText="Auto-calculated (68% of Total Net Weight)"
   />
 </Grid>
 
