@@ -45,6 +45,7 @@ import AgricultureIcon from "@mui/icons-material/Agriculture";
 import LocalShippingIcon from "@mui/icons-material/LocalShipping";
 import ScaleIcon from "@mui/icons-material/Scale";
 import RestaurantIcon from "@mui/icons-material/Restaurant";
+import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 
 import * as XLSX from "xlsx";
 
@@ -56,6 +57,49 @@ import {
   getMonthlyReport,
   closeMonth,
 } from "../services/monthlyReportService";
+
+const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+const PERIOD_START_YEAR = 2020;
+
+const buildPeriodOptions = () => {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
+  const options = [];
+
+  for (let year = PERIOD_START_YEAR; year <= currentYear; year += 1) {
+    const lastMonth = year === currentYear ? currentMonth : 11;
+    for (let month = 0; month <= lastMonth; month += 1) {
+      options.push({
+        value: `${year}-${String(month + 1).padStart(2, "0")}`,
+        label: `${MONTH_NAMES[month]} ${year}`,
+      });
+    }
+  }
+
+  for (let month = 0; month < 5; month += 1) {
+    options.push({
+      value: `${currentYear + 1}-${String(month + 1).padStart(2, "0")}`,
+      label: `${MONTH_NAMES[month]} ${currentYear + 1}`,
+    });
+  }
+
+  return options;
+};
 
 export default function MonthlyReportPage() {
   // ===========================
@@ -81,6 +125,13 @@ export default function MonthlyReportPage() {
   const [closing, setClosing] = useState(false);
   const [success, setSuccess] = useState(false);
   const [message, setMessage] = useState("");
+
+  const [selectedPeriod, setSelectedPeriod] = useState(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  });
+
+  const periodOptions = useMemo(() => buildPeriodOptions(), []);
 
   // Table Filters
   const [filterType, setFilterType] = useState("ALL");
@@ -114,9 +165,39 @@ export default function MonthlyReportPage() {
   };
 
   useEffect(() => {
-    handleGenerate();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    let isMounted = true;
+
+    const [year, month] = selectedPeriod.split("-").map(Number);
+    const lastDay = new Date(year, month, 0).getDate();
+    const nextFromDate = `${selectedPeriod}-01`;
+    const nextToDate = `${selectedPeriod}-${String(lastDay).padStart(2, "0")}`;
+
+    setFromDate(nextFromDate);
+    setToDate(nextToDate);
+    setLoading(true);
+
+    getMonthlyReport(nextFromDate, nextToDate)
+      .then((data) => {
+        if (!isMounted) return;
+        setReport(data);
+      })
+      .catch((error) => {
+        console.log("Monthly report fetch error:", error);
+        if (!isMounted) return;
+        const errorMsg =
+          error?.response?.data?.message ||
+          error?.message ||
+          "Unable to generate report.";
+        alert(errorMsg);
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [selectedPeriod]);
 
   // ===========================
   // CLOSE MONTH
@@ -210,13 +291,13 @@ export default function MonthlyReportPage() {
     return Array.from(new Set(report.breakdown.map((b) => b.item)));
   }, [report]);
 
-  // Group breakdown by Variety (Grade A and Common B) with Raw Paddy and Boiled Rice separated
+  // Group breakdown by Variety (Grade A and Common) with Raw Paddy and Boiled Rice separated
   const varietyItemDetails = useMemo(() => {
     if (!report?.breakdown) return [];
 
     const varieties = [
       { key: "A", label: "Grade A", fullLabel: "Grade A / Fine Quality", color: "#2563EB", bg: "#EFF6FF", border: "#BFDBFE" },
-      { key: "B", label: "Common B", fullLabel: "Common B / Standard", color: "#7C3AED", bg: "#F5F3FF", border: "#DDD6FE" },
+      { key: "B", label: "Common", fullLabel: "Common/ Standard", color: "#7C3AED", bg: "#F5F3FF", border: "#DDD6FE" },
     ];
 
     return varieties.map((vr) => {
@@ -514,7 +595,7 @@ export default function MonthlyReportPage() {
   const handlePrintLedger = () => {
     printTable({
       title: "RICE MILL MANAGEMENT - MONTHLY TRANSACTION LEDGER",
-      subtitle: `Period: ${fromDate} to ${toDate} | Filter Type: ${filterType} | Item: ${filterItem} | Variety: ${filterVariety === "ALL" ? "All Varieties" : filterVariety === "A" ? "Grade A" : "Common B"}${search ? ` | Search: "${search}"` : ""}`,
+      subtitle: `Period: ${fromDate} to ${toDate} | Filter Type: ${filterType} | Item: ${filterItem} | Variety: ${filterVariety === "ALL" ? "All Varieties" : filterVariety === "A" ? "Grade A" : "Common"}${search ? ` | Search: "${search}"` : ""}`,
       summary: [
         { label: "Report Period", value: `${fromDate} to ${toDate}` },
         { label: "Total Entries", value: `${filteredTransactions.length}` },
@@ -541,7 +622,7 @@ export default function MonthlyReportPage() {
           align: "center",
           render: (row) => {
             const v = row.variety || "A";
-            const label = v === "A" ? "Grade A" : v === "B" ? "Common B" : v;
+            const label = v === "A" ? "Grade A" : v === "B" ? "Common" : v;
             const cls = v === "A" ? "badge-grade-a" : "badge-common-b";
             return `<span class="badge ${cls}">${label}</span>`;
           },
@@ -664,7 +745,7 @@ export default function MonthlyReportPage() {
           </Typography>
 
           <Grid container spacing={3} alignItems="center">
-            <Grid size={{ xs: 12, md: 4 }}>
+            <Grid size={{ xs: 12, md: 3 }}>
               <TextField
                 fullWidth
                 type="date"
@@ -675,7 +756,7 @@ export default function MonthlyReportPage() {
               />
             </Grid>
 
-            <Grid size={{ xs: 12, md: 4 }}>
+            <Grid size={{ xs: 12, md: 3 }}>
               <TextField
                 fullWidth
                 type="date"
@@ -686,7 +767,97 @@ export default function MonthlyReportPage() {
               />
             </Grid>
 
-            <Grid size={{ xs: 12, md: 4 }}>
+            <Grid size={{ xs: 12, md: 3 }}>
+              <TextField
+                select
+                fullWidth
+                label="Current Period"
+                value={selectedPeriod}
+                onChange={(e) => setSelectedPeriod(e.target.value)}
+                sx={{
+                  "& .MuiOutlinedInput-root": {
+                    borderRadius: "14px",
+                    bgcolor: "#EFF6FF",
+                    transition: "background-color 0.2s ease, box-shadow 0.2s ease",
+                    "& fieldset": { borderColor: "#BFDBFE" },
+                    "&:hover": { bgcolor: "#F5F9FF" },
+                    "&:hover fieldset": { borderColor: "#93C5FD" },
+                    "&.Mui-focused": {
+                      bgcolor: "#FFFFFF",
+                      boxShadow: "0 0 0 4px rgba(37, 99, 235, 0.10)",
+                    },
+                    "&.Mui-focused fieldset": { borderColor: "#2563EB" },
+                  },
+                  "& .MuiInputLabel-root": {
+                    color: "#1E40AF",
+                    fontWeight: 700,
+                    bgcolor: "#F8FAFC",
+                    px: 0.5,
+                  },
+                  "& .MuiInputLabel-root.Mui-focused": {
+                    color: "#1E40AF",
+                  },
+                  "& .MuiSelect-select": {
+                    fontWeight: 700,
+                    color: "#1E40AF",
+                  },
+                  "& .MuiSelect-icon": {
+                    color: "#1E40AF",
+                  },
+                }}
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <CalendarMonthIcon sx={{ fontSize: 20, color: "#1E40AF" }} />
+                      </InputAdornment>
+                    ),
+                  },
+                  select: {
+                    MenuProps: {
+                      PaperProps: {
+                        sx: {
+                          mt: 0.75,
+                          maxHeight: 360,
+                          borderRadius: "14px",
+                          border: "1px solid #DBEAFE",
+                          boxShadow: "0 16px 40px rgba(30, 64, 175, 0.16)",
+                          "& .MuiList-root": { py: 0.75, px: 0.75 },
+                        },
+                      },
+                    },
+                  },
+                }}
+              >
+                {periodOptions.map((option) => (
+                  <MenuItem
+                    key={option.value}
+                    value={option.value}
+                    sx={{
+                      minHeight: 38,
+                      mx: 0.5,
+                      my: 0.25,
+                      px: 1.5,
+                      borderRadius: "9px",
+                      fontWeight: 600,
+                      fontSize: "0.9rem",
+                      color: "#334155",
+                      "&:hover": { bgcolor: "#EFF6FF", color: "#1E40AF" },
+                      "&.Mui-selected": {
+                        bgcolor: "#DBEAFE",
+                        color: "#1E40AF",
+                        fontWeight: 800,
+                      },
+                      "&.Mui-selected:hover": { bgcolor: "#BFDBFE" },
+                    }}
+                  >
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 3 }}>
               <Button
                 fullWidth
                 variant="contained"
@@ -974,7 +1145,7 @@ export default function MonthlyReportPage() {
               <Stack direction="row" alignItems="center" spacing={1.5}>
                 <AccountBalanceIcon sx={{ color: "#111827", fontSize: 28 }} />
                 <Typography variant="h5" fontWeight={700}>
-                  Stock Movement & Counts (Grade A & Common B)
+                  Stock Movement & Counts (Grade A & Common)
                 </Typography>
               </Stack>
               <Typography color="text.secondary" mt={0.5}>
@@ -1475,10 +1646,10 @@ export default function MonthlyReportPage() {
                 }}
               >
                 <Typography variant="subtitle1" fontWeight={700} color="#111827">
-                  Counts & Movements Table (Grade A & Common B)
+                  Counts & Movements Table (Grade A & Common)
                 </Typography>
                 <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                  Itemized comparison of RAW PADDY vs BOILED RICE across Grade A & Common B
+                  Itemized comparison of RAW PADDY vs BOILED RICE across Grade A & Common
                 </Typography>
               </Box>
 
@@ -2064,7 +2235,7 @@ export default function MonthlyReportPage() {
                               row.variety === "A"
                                 ? "Grade A"
                                 : row.variety === "B"
-                                ? "Common B"
+                                ? "Common"
                                 : row.variety || "A"
                             }
                             size="small"
@@ -2360,7 +2531,7 @@ export default function MonthlyReportPage() {
                     >
                       <MenuItem value="ALL">All Varieties</MenuItem>
                       <MenuItem value="A">Grade A</MenuItem>
-                      <MenuItem value="B">Common B</MenuItem>
+                      <MenuItem value="B">Common</MenuItem>
                     </Select>
                   </FormControl>
                 </Grid>
@@ -2483,7 +2654,7 @@ export default function MonthlyReportPage() {
                                 row.variety === "A"
                                   ? "Grade A"
                                   : row.variety === "B"
-                                  ? "Common B"
+                                  ? "Common"
                                   : row.variety || "A"
                               }
                               size="small"
