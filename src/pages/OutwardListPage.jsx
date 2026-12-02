@@ -247,7 +247,7 @@ return (
     sx={{
       p: 3,
       mb: 3,
-      width: "100%",
+      width: "420px",
       borderRadius: "20px",
     }}
   >

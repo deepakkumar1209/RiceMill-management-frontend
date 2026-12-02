@@ -15,6 +15,9 @@ import {
   Stack,
   CircularProgress,
   Divider,
+  TextField,
+  MenuItem,
+  InputAdornment,
 } from "@mui/material";
 
 import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
@@ -34,6 +37,52 @@ import { getUsers } from "../services/userService";
 import { getMonthlyReport } from "../services/monthlyReportService";
 import { getStockKpis } from "../utils/reportKpis";
 
+const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+// Earliest year that appears in the Current Period dropdown.
+const PERIOD_START_YEAR = 2020;
+
+// Every month of past years, the months reached this year, and the first
+// five months of the upcoming year.
+const buildPeriodOptions = () => {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
+  const options = [];
+
+  for (let year = PERIOD_START_YEAR; year <= currentYear; year += 1) {
+    const lastMonth = year === currentYear ? currentMonth : 11;
+    for (let month = 0; month <= lastMonth; month += 1) {
+      options.push({
+        value: `${year}-${String(month + 1).padStart(2, "0")}`,
+        label: `${MONTH_NAMES[month]} ${year}`,
+      });
+    }
+  }
+
+  for (let month = 0; month < 5; month += 1) {
+    options.push({
+      value: `${currentYear + 1}-${String(month + 1).padStart(2, "0")}`,
+      label: `${MONTH_NAMES[month]} ${currentYear + 1}`,
+    });
+  }
+
+  return options;
+};
+
 export default function DashboardPage() {
   const navigate = useNavigate();
 
@@ -46,13 +95,13 @@ export default function DashboardPage() {
   const [report, setReport] = useState(null);
   const [loadingReport, setLoadingReport] = useState(true);
 
-  // Month label for current period
-  const monthName = useMemo(() => {
-    return new Date().toLocaleString("default", {
-      month: "long",
-      year: "numeric",
-    });
-  }, []);
+  // Selected period in YYYY-MM format (defaults to the current month)
+  const [selectedPeriod, setSelectedPeriod] = useState(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  });
+
+  const periodOptions = useMemo(() => buildPeriodOptions(), []);
 
   useEffect(() => {
     const role = localStorage.getItem("role");
@@ -84,13 +133,22 @@ export default function DashboardPage() {
         console.log("Error loading users:", error);
       });
 
-    // Load current month inventory stats
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, "0");
-    const lastDay = new Date(year, now.getMonth() + 1, 0).getDate();
-    const fromDate = `${year}-${month}-01`;
-    const toDate = `${year}-${month}-${String(lastDay).padStart(2, "0")}`;
+    return () => {
+      isMounted = false;
+    };
+  }, [navigate]);
+
+  // Load inventory stats for the selected period
+  useEffect(() => {
+    let isMounted = true;
+
+    const [year, month] = selectedPeriod.split("-").map(Number);
+    const lastDay = new Date(year, month, 0).getDate();
+    const fromDate = `${selectedPeriod}-01`;
+    const toDate = `${selectedPeriod}-${String(lastDay).padStart(2, "0")}`;
+
+    setLoadingReport(true);
+    setReport(null);
 
     getMonthlyReport(fromDate, toDate)
       .then((data) => {
@@ -107,7 +165,7 @@ export default function DashboardPage() {
     return () => {
       isMounted = false;
     };
-  }, [navigate]);
+  }, [selectedPeriod]);
 
   // KPI totals derived from real backend report rows
   const kpis = useMemo(() => getStockKpis(report), [report]);
@@ -191,20 +249,110 @@ export default function DashboardPage() {
             </Typography>
           </Box>
 
-          <Chip
-            icon={<CalendarMonthIcon sx={{ fontSize: 20, color: "#1E40AF !important" }} />}
-            label={`Current Period: ${monthName}`}
+          <TextField
+            select
+            size="small"
+            label="Current Period"
+            value={selectedPeriod}
+            onChange={(e) => setSelectedPeriod(e.target.value)}
             sx={{
-              fontWeight: 700,
-              fontSize: "0.9rem",
-              bgcolor: "#EFF6FF",
-              color: "#1E40AF",
-              border: "1px solid #BFDBFE",
-              px: 1,
-              py: 2.2,
-              borderRadius: "12px",
+              minWidth: 240,
+              "& .MuiOutlinedInput-root": {
+                borderRadius: "14px",
+                bgcolor: "#EFF6FF",
+                transition: "background-color 0.2s ease, box-shadow 0.2s ease",
+                "& fieldset": { borderColor: "#BFDBFE" },
+                "&:hover": { bgcolor: "#F5F9FF" },
+                "&:hover fieldset": { borderColor: "#93C5FD" },
+                "&.Mui-focused": {
+                  bgcolor: "#FFFFFF",
+                  boxShadow: "0 0 0 4px rgba(37, 99, 235, 0.10)",
+                },
+                "&.Mui-focused fieldset": { borderColor: "#2563EB" },
+              },
+              "& .MuiInputLabel-root": {
+                color: "#1E40AF",
+                fontWeight: 700,
+                bgcolor: "#F9FAFB",
+                px: 0.5,
+              },
+              "& .MuiInputLabel-root.Mui-focused": {
+                color: "#1E40AF",
+              },
+              "& .MuiSelect-select": {
+                fontWeight: 700,
+                color: "#1E40AF",
+                py: 1.25,
+              },
+              "& .MuiSelect-icon": {
+                color: "#1E40AF",
+                transition: "transform 0.2s ease",
+              },
+              "& .MuiSelect-iconOpen": {
+                transform: "rotate(180deg)",
+              },
             }}
-          />
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <CalendarMonthIcon sx={{ fontSize: 20, color: "#1E40AF" }} />
+                  </InputAdornment>
+                ),
+              },
+              select: {
+                MenuProps: {
+                  PaperProps: {
+                    sx: {
+                      mt: 0.75,
+                      maxHeight: 360,
+                      minWidth: 240,
+                      borderRadius: "14px",
+                      border: "1px solid #DBEAFE",
+                      boxShadow: "0 16px 40px rgba(30, 64, 175, 0.16)",
+                      overflow: "hidden",
+                      "& .MuiList-root": {
+                        py: 0.75,
+                        px: 0.75,
+                      },
+                    },
+                  },
+                },
+              },
+            }}
+          >
+            {periodOptions.map((option) => (
+              <MenuItem
+                key={option.value}
+                value={option.value}
+                sx={{
+                  minHeight: 38,
+                  mx: 0.5,
+                  my: 0.25,
+                  px: 1.5,
+                  borderRadius: "9px",
+                  fontWeight: 600,
+                  fontSize: "0.9rem",
+                  color: "#334155",
+                  transition: "background-color 0.15s ease, color 0.15s ease",
+                  "&:hover": {
+                    bgcolor: "#EFF6FF",
+                    color: "#1E40AF",
+                  },
+                  "&.Mui-selected": {
+                    bgcolor: "#DBEAFE",
+                    color: "#1E40AF",
+                    fontWeight: 800,
+                  },
+                  "&.Mui-selected:hover": {
+                    bgcolor: "#BFDBFE",
+                  },
+                }}
+              >
+                {option.label}
+              </MenuItem>
+            ))}
+          </TextField>
         </Box>
 
         {/* ========================================================

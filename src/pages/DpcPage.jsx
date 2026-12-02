@@ -72,13 +72,13 @@ const handleSubmit = async () => {
       await updateDpc(editId, formData);
 
       setMessage(
-        "Godown Updated Successfully"
+        "Dpc Updated Successfully"
       );
     } else {
       await createDpc(formData);
 
       setMessage(
-        "Godown Saved Successfully"
+        "Dpc Saved Successfully"
       );
     }
 
@@ -118,7 +118,7 @@ const handleEdit = (dpc) => {
 
 const handleDelete = async (id) => {
   const ok = window.confirm(
-    "Delete Godown?"
+    "Delete Dpc?"
   );
 
   if (!ok) return;
@@ -164,7 +164,7 @@ const handleDelete = async (id) => {
             variant="h4"
             fontWeight={700}
           >
-            Godown Master
+            Dpc Master
           </Typography>
 
           <Typography
@@ -174,25 +174,10 @@ const handleDelete = async (id) => {
               mt: 1,
             }}
           >
-           Create and manage Godowns
+           Create and manage Dpcs
           </Typography>
 
-          <Box
-            sx={{
-              pb: 2,
-              mb: 4,
-              borderBottom:
-                "1px solid #E5E7EB",
-            }}
-          >
-            <Typography
-              variant="h6"
-              fontWeight={600}
-            >
-              Godown Information
-            </Typography>
-          </Box>
-
+          
           <Grid
             container
             spacing={3}
@@ -200,7 +185,7 @@ const handleDelete = async (id) => {
             <Grid size={{ xs: 12, md: 6 }}>
               <TextField
                 fullWidth
-                label="Godown Name"
+                label="Dpc Name"
                 name="dpcName"
                 value={
                   formData.dpcName
@@ -214,7 +199,7 @@ const handleDelete = async (id) => {
             <Grid size={{ xs: 12, md: 6 }}>
               <TextField
                 fullWidth
-                label="Godown Number"
+                label="Dpc Number"
                 name="dpcNumber"
                 value={
                   formData.dpcNumber
@@ -281,8 +266,8 @@ const handleDelete = async (id) => {
                 fontWeight: 600,
                 }}>
         {editId
-          ? "Update Godown"
-          : "Save Godown"}
+          ? "Update Dpc"
+          : "Save Dpc"}
 </Button>
 <Button
   variant="outlined"
