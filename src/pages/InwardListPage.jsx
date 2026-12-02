@@ -89,6 +89,54 @@ const buildPeriodOptions = () => {
   return options;
 };
 
+// Formats a Date as YYYY-MM-DD for the native date inputs.
+const formatDateInput = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
+// Default From/To range: the current month.
+const getCurrentMonthRange = () => {
+  const now = new Date();
+  return {
+    from: formatDateInput(new Date(now.getFullYear(), now.getMonth(), 1)),
+    to: formatDateInput(new Date(now.getFullYear(), now.getMonth() + 1, 0)),
+  };
+};
+
+const filterFieldSx = {
+  minWidth: 190,
+  "& .MuiOutlinedInput-root": {
+    borderRadius: "14px",
+    bgcolor: "#EFF6FF",
+    transition: "background-color 0.2s ease, box-shadow 0.2s ease",
+    "& fieldset": { borderColor: "#BFDBFE" },
+    "&:hover": { bgcolor: "#F5F9FF" },
+    "&:hover fieldset": { borderColor: "#93C5FD" },
+    "&.Mui-focused": {
+      bgcolor: "#FFFFFF",
+      boxShadow: "0 0 0 4px rgba(37, 99, 235, 0.10)",
+    },
+    "&.Mui-focused fieldset": { borderColor: "#2563EB" },
+  },
+  "& .MuiInputLabel-root": {
+    color: "#1E40AF",
+    fontWeight: 700,
+    bgcolor: "#F8FAFC",
+    px: 0.5,
+  },
+  "& .MuiInputLabel-root.Mui-focused": {
+    color: "#1E40AF",
+  },
+  "& .MuiInputBase-input": {
+    fontWeight: 700,
+    color: "#1E40AF",
+    py: 1.25,
+  },
+};
+
 const getVarietyInfo = (variety) =>
   variety === "B"
     ? {
@@ -121,6 +169,10 @@ const [selectedPeriod, setSelectedPeriod] = useState(() => {
 });
 
 const periodOptions = useMemo(() => buildPeriodOptions(), []);
+
+// From/To date range (defaults to the current month, like the old Current Period)
+const [fromDate, setFromDate] = useState(() => getCurrentMonthRange().from);
+const [toDate, setToDate] = useState(() => getCurrentMonthRange().to);
 
 const [deleteSuccess, setDeleteSuccess] =
   useState(false);
@@ -161,16 +213,34 @@ const handleEdit = (id) => {
   navigate(`/inwards?id=${id}`);
 };
 
+// Selecting a month updates the From/To range to that month's first and last day.
+const handlePeriodChange = (period) => {
+  setSelectedPeriod(period);
+
+  const [year, month] = period.split("-").map(Number);
+  const lastDay = new Date(year, month, 0).getDate();
+
+  setFromDate(`${period}-01`);
+  setToDate(`${period}-${String(lastDay).padStart(2, "0")}`);
+};
+
+const fromTime = fromDate ? new Date(`${fromDate}T00:00:00`).getTime() : null;
+const toTime = toDate ? new Date(`${toDate}T23:59:59.999`).getTime() : null;
+
 const filteredRows = rows.filter((row) => {
 
   const issueDate = row.issueDate ? new Date(row.issueDate) : null;
 
-  const recordPeriod =
+  const issueTime =
     issueDate && !Number.isNaN(issueDate.getTime())
-      ? `${issueDate.getFullYear()}-${String(issueDate.getMonth() + 1).padStart(2, "0")}`
-      : "";
+      ? issueDate.getTime()
+      : null;
 
-  if (recordPeriod !== selectedPeriod) return false;
+  if ((fromTime != null || toTime != null) && issueTime == null) return false;
+
+  if (fromTime != null && issueTime < fromTime) return false;
+
+  if (toTime != null && issueTime > toTime) return false;
 
   const searchText = search.toLowerCase();
 
@@ -306,15 +376,17 @@ return (
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    flexWrap: "wrap",
+    flexWrap: "nowrap",
     gap: 2,
+    overflowX: "auto",
   }}
 >
   <Box
     sx={{
       display: "flex",
       alignItems: "center",
-      flexWrap: "wrap",
+      flexWrap: "nowrap",
+      flexShrink: 0,
       gap: 2,
     }}
   >
@@ -326,155 +398,168 @@ return (
     </Typography>
 
     <TextField
-      select
       size="small"
-      label="Current Period"
-      value={selectedPeriod}
-      onChange={(e) => setSelectedPeriod(e.target.value)}
-      sx={{
-        minWidth: 240,
-        "& .MuiOutlinedInput-root": {
-          borderRadius: "14px",
-          bgcolor: "#EFF6FF",
-          transition: "background-color 0.2s ease, box-shadow 0.2s ease",
-          "& fieldset": { borderColor: "#BFDBFE" },
-          "&:hover": { bgcolor: "#F5F9FF" },
-          "&:hover fieldset": { borderColor: "#93C5FD" },
-          "&.Mui-focused": {
-            bgcolor: "#FFFFFF",
-            boxShadow: "0 0 0 4px rgba(37, 99, 235, 0.10)",
-          },
-          "&.Mui-focused fieldset": { borderColor: "#2563EB" },
-        },
-        "& .MuiInputLabel-root": {
-          color: "#1E40AF",
-          fontWeight: 700,
-          bgcolor: "#F8FAFC",
-          px: 0.5,
-        },
-        "& .MuiInputLabel-root.Mui-focused": {
-          color: "#1E40AF",
-        },
-        "& .MuiSelect-select": {
-          fontWeight: 700,
-          color: "#1E40AF",
-          py: 1.25,
-        },
-        "& .MuiSelect-icon": {
-          color: "#1E40AF",
-          transition: "transform 0.2s ease",
-        },
-        "& .MuiSelect-iconOpen": {
-          transform: "rotate(180deg)",
-        },
-      }}
+      type="date"
+      label="From"
+      value={fromDate}
+      onChange={(e) => setFromDate(e.target.value)}
+      sx={filterFieldSx}
       slotProps={{
-        input: {
-          startAdornment: (
-            <InputAdornment position="start">
-              <CalendarMonthIcon sx={{ fontSize: 20, color: "#1E40AF" }} />
-            </InputAdornment>
-          ),
+        inputLabel: { shrink: true },
+        htmlInput: { max: toDate || undefined },
+      }}
+    />
+
+    <TextField
+      size="small"
+      type="date"
+      label="To"
+      value={toDate}
+      onChange={(e) => setToDate(e.target.value)}
+      sx={filterFieldSx}
+      slotProps={{
+        inputLabel: { shrink: true },
+        htmlInput: { min: fromDate || undefined },
+      }}
+    />
+  </Box>
+
+  <TextField
+    select
+    size="small"
+    label="Current Period"
+    value={selectedPeriod}
+    onChange={(e) => handlePeriodChange(e.target.value)}
+    sx={{
+      minWidth: 240,
+      flexShrink: 0,
+      "& .MuiOutlinedInput-root": {
+        borderRadius: "14px",
+        bgcolor: "#EFF6FF",
+        transition: "background-color 0.2s ease, box-shadow 0.2s ease",
+        "& fieldset": { borderColor: "#BFDBFE" },
+        "&:hover": { bgcolor: "#F5F9FF" },
+        "&:hover fieldset": { borderColor: "#93C5FD" },
+        "&.Mui-focused": {
+          bgcolor: "#FFFFFF",
+          boxShadow: "0 0 0 4px rgba(37, 99, 235, 0.10)",
         },
-        select: {
-          MenuProps: {
-            PaperProps: {
-              sx: {
-                mt: 0.75,
-                maxHeight: 360,
-                minWidth: 240,
-                borderRadius: "14px",
-                border: "1px solid #DBEAFE",
-                boxShadow: "0 16px 40px rgba(30, 64, 175, 0.16)",
-                overflow: "hidden",
-                "& .MuiList-root": {
-                  py: 0.75,
-                  px: 0.75,
-                },
+        "&.Mui-focused fieldset": { borderColor: "#2563EB" },
+      },
+      "& .MuiInputLabel-root": {
+        color: "#1E40AF",
+        fontWeight: 700,
+        bgcolor: "#F8FAFC",
+        px: 0.5,
+      },
+      "& .MuiInputLabel-root.Mui-focused": {
+        color: "#1E40AF",
+      },
+      "& .MuiSelect-select": {
+        fontWeight: 700,
+        color: "#1E40AF",
+        py: 1.25,
+      },
+      "& .MuiSelect-icon": {
+        color: "#1E40AF",
+        transition: "transform 0.2s ease",
+      },
+      "& .MuiSelect-iconOpen": {
+        transform: "rotate(180deg)",
+      },
+    }}
+    slotProps={{
+      input: {
+        startAdornment: (
+          <InputAdornment position="start">
+            <CalendarMonthIcon sx={{ fontSize: 20, color: "#1E40AF" }} />
+          </InputAdornment>
+        ),
+      },
+      select: {
+        MenuProps: {
+          PaperProps: {
+            sx: {
+              mt: 0.75,
+              maxHeight: 360,
+              minWidth: 240,
+              borderRadius: "14px",
+              border: "1px solid #DBEAFE",
+              boxShadow: "0 16px 40px rgba(30, 64, 175, 0.16)",
+              overflow: "hidden",
+              "& .MuiList-root": {
+                py: 0.75,
+                px: 0.75,
               },
             },
           },
         },
-      }}
-    >
-      {periodOptions.map((option) => (
-        <MenuItem
-          key={option.value}
-          value={option.value}
-          sx={{
-            minHeight: 38,
-            mx: 0.5,
-            my: 0.25,
-            px: 1.5,
-            borderRadius: "9px",
-            fontWeight: 600,
-            fontSize: "0.9rem",
-            color: "#334155",
-            transition: "background-color 0.15s ease, color 0.15s ease",
-            "&:hover": {
-              bgcolor: "#EFF6FF",
-              color: "#1E40AF",
-            },
-            "&.Mui-selected": {
-              bgcolor: "#DBEAFE",
-              color: "#1E40AF",
-              fontWeight: 800,
-            },
-            "&.Mui-selected:hover": {
-              bgcolor: "#BFDBFE",
-            },
-          }}
-        >
-          {option.label}
-        </MenuItem>
-      ))}
-    </TextField>
-  </Box>
+      },
+    }}
+  >
+    {periodOptions.map((option) => (
+      <MenuItem
+        key={option.value}
+        value={option.value}
+        sx={{
+          minHeight: 38,
+          mx: 0.5,
+          my: 0.25,
+          px: 1.5,
+          borderRadius: "9px",
+          fontWeight: 600,
+          fontSize: "0.9rem",
+          color: "#334155",
+          transition: "background-color 0.15s ease, color 0.15s ease",
+          "&:hover": {
+            bgcolor: "#EFF6FF",
+            color: "#1E40AF",
+          },
+          "&.Mui-selected": {
+            bgcolor: "#DBEAFE",
+            color: "#1E40AF",
+            fontWeight: 800,
+          },
+          "&.Mui-selected:hover": {
+            bgcolor: "#BFDBFE",
+          },
+        }}
+      >
+        {option.label}
+      </MenuItem>
+    ))}
+  </TextField>
 
   <Paper
     sx={{
-      p: 3,
-      mb: 3,
-      width: "420px",
-      borderRadius: "20px",
+      p: 1,
+      flex: 1,
+      minWidth: 180,
+      borderRadius: "14px",
     }}
   >
-  <TextField
-
-fullWidth
-
-placeholder="Search by Ack No, Item or Received From"
-
-value={search}
-
-onChange={(e)=>
-
-setSearch(e.target.value)
-
-}
-
-InputProps={{
-
-startAdornment:(
-
-<InputAdornment position="start">
-
-<SearchIcon/>
-
-</InputAdornment>
-
-)
-
-}}
-
->
-
-</TextField>
+    <TextField
+      fullWidth
+      size="small"
+      placeholder="Search by Ack No, Item or Received From"
+      value={search}
+      onChange={(e) => setSearch(e.target.value)}
+      slotProps={{
+        input: {
+          startAdornment: (
+            <InputAdornment position="start">
+              <SearchIcon />
+            </InputAdornment>
+          ),
+        },
+      }}
+    />
   </Paper>
 
   <Box
     sx={{
       display: "flex",
+      flexShrink: 0,
       gap: 2,
     }}
   >
