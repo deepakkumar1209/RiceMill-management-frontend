@@ -603,8 +603,10 @@ return (
   sx={{
     width: "100%",
     overflowX: "auto",
-    overflowY: "auto",
-    maxHeight: 600,
+    overflowY: "visible",
+    scrollbarWidth: "none",
+    msOverflowStyle: "none",
+    "&::-webkit-scrollbar": { display: "none" },
   }}
 >
   <Table
