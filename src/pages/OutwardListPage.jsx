@@ -1,6 +1,7 @@
 import React, {
   useState,
   useEffect,
+  useMemo,
 } from "react";
 
 import {
@@ -19,12 +20,14 @@ import {
   TableRow,
   TextField,
   InputAdornment,
+  MenuItem,
   Chip,
 } from "@mui/material";
 
 import SearchIcon from "@mui/icons-material/Search";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
+import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 
 import Sidebar from "../components/Sidebar";
 import { useNavigate } from "react-router-dom";
@@ -38,6 +41,52 @@ const headerCellSx = {
   fontWeight: 700,
   textAlign: "center",
   whiteSpace: "nowrap",
+};
+
+const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+// Earliest year that appears in the Current Period dropdown.
+const PERIOD_START_YEAR = 2020;
+
+// Every month of past years, the months reached this year, and the first
+// five months of the upcoming year.
+const buildPeriodOptions = () => {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
+  const options = [];
+
+  for (let year = PERIOD_START_YEAR; year <= currentYear; year += 1) {
+    const lastMonth = year === currentYear ? currentMonth : 11;
+    for (let month = 0; month <= lastMonth; month += 1) {
+      options.push({
+        value: `${year}-${String(month + 1).padStart(2, "0")}`,
+        label: `${MONTH_NAMES[month]} ${year}`,
+      });
+    }
+  }
+
+  for (let month = 0; month < 5; month += 1) {
+    options.push({
+      value: `${currentYear + 1}-${String(month + 1).padStart(2, "0")}`,
+      label: `${MONTH_NAMES[month]} ${currentYear + 1}`,
+    });
+  }
+
+  return options;
 };
 
 const getVarietyInfo = (variety) =>
@@ -64,6 +113,14 @@ const navigate = useNavigate();
 const [rows, setRows] = useState([]);
 
 const [search, setSearch] = useState("");
+
+// Selected period in YYYY-MM format (defaults to the current month)
+const [selectedPeriod, setSelectedPeriod] = useState(() => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+});
+
+const periodOptions = useMemo(() => buildPeriodOptions(), []);
 
 const [deleteSuccess, setDeleteSuccess] =
   useState(false);
@@ -105,6 +162,15 @@ const handleEdit = (id) => {
 };
 
 const filteredRows = rows.filter((row) => {
+
+  const issueDate = row.issueDate ? new Date(row.issueDate) : null;
+
+  const recordPeriod =
+    issueDate && !Number.isNaN(issueDate.getTime())
+      ? `${issueDate.getFullYear()}-${String(issueDate.getMonth() + 1).padStart(2, "0")}`
+      : "";
+
+  if (recordPeriod !== selectedPeriod) return false;
 
   const searchText = search.toLowerCase();
 
@@ -232,16 +298,130 @@ return (
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    flexWrap: "nowrap",
+    flexWrap: "wrap",
     gap: 2,
   }}
 >
-  <Typography
-    variant="h6"
-    fontWeight={600}
+  <Box
+    sx={{
+      display: "flex",
+      alignItems: "center",
+      flexWrap: "wrap",
+      gap: 2,
+    }}
   >
-    Outward Records
-  </Typography>
+    <Typography
+      variant="h6"
+      fontWeight={600}
+    >
+      Outward Records
+    </Typography>
+
+    <TextField
+      select
+      size="small"
+      label="Current Period"
+      value={selectedPeriod}
+      onChange={(e) => setSelectedPeriod(e.target.value)}
+      sx={{
+        minWidth: 240,
+        "& .MuiOutlinedInput-root": {
+          borderRadius: "14px",
+          bgcolor: "#EFF6FF",
+          transition: "background-color 0.2s ease, box-shadow 0.2s ease",
+          "& fieldset": { borderColor: "#BFDBFE" },
+          "&:hover": { bgcolor: "#F5F9FF" },
+          "&:hover fieldset": { borderColor: "#93C5FD" },
+          "&.Mui-focused": {
+            bgcolor: "#FFFFFF",
+            boxShadow: "0 0 0 4px rgba(37, 99, 235, 0.10)",
+          },
+          "&.Mui-focused fieldset": { borderColor: "#2563EB" },
+        },
+        "& .MuiInputLabel-root": {
+          color: "#1E40AF",
+          fontWeight: 700,
+          bgcolor: "#F8FAFC",
+          px: 0.5,
+        },
+        "& .MuiInputLabel-root.Mui-focused": {
+          color: "#1E40AF",
+        },
+        "& .MuiSelect-select": {
+          fontWeight: 700,
+          color: "#1E40AF",
+          py: 1.25,
+        },
+        "& .MuiSelect-icon": {
+          color: "#1E40AF",
+          transition: "transform 0.2s ease",
+        },
+        "& .MuiSelect-iconOpen": {
+          transform: "rotate(180deg)",
+        },
+      }}
+      slotProps={{
+        input: {
+          startAdornment: (
+            <InputAdornment position="start">
+              <CalendarMonthIcon sx={{ fontSize: 20, color: "#1E40AF" }} />
+            </InputAdornment>
+          ),
+        },
+        select: {
+          MenuProps: {
+            PaperProps: {
+              sx: {
+                mt: 0.75,
+                maxHeight: 360,
+                minWidth: 240,
+                borderRadius: "14px",
+                border: "1px solid #DBEAFE",
+                boxShadow: "0 16px 40px rgba(30, 64, 175, 0.16)",
+                overflow: "hidden",
+                "& .MuiList-root": {
+                  py: 0.75,
+                  px: 0.75,
+                },
+              },
+            },
+          },
+        },
+      }}
+    >
+      {periodOptions.map((option) => (
+        <MenuItem
+          key={option.value}
+          value={option.value}
+          sx={{
+            minHeight: 38,
+            mx: 0.5,
+            my: 0.25,
+            px: 1.5,
+            borderRadius: "9px",
+            fontWeight: 600,
+            fontSize: "0.9rem",
+            color: "#334155",
+            transition: "background-color 0.15s ease, color 0.15s ease",
+            "&:hover": {
+              bgcolor: "#EFF6FF",
+              color: "#1E40AF",
+            },
+            "&.Mui-selected": {
+              bgcolor: "#DBEAFE",
+              color: "#1E40AF",
+              fontWeight: 800,
+            },
+            "&.Mui-selected:hover": {
+              bgcolor: "#BFDBFE",
+            },
+          }}
+        >
+          {option.label}
+        </MenuItem>
+      ))}
+    </TextField>
+  </Box>
 
   <Paper
     sx={{
