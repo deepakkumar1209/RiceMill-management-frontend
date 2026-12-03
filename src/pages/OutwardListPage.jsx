@@ -18,6 +18,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  TableSortLabel,
   TextField,
   InputAdornment,
   MenuItem,
@@ -42,6 +43,27 @@ const headerCellSx = {
   textAlign: "center",
   whiteSpace: "nowrap",
 };
+
+const columns = [
+  { id: "issueDate", label: "Issue Date", getValue: (r) => (r.issueDate ? new Date(r.issueDate).getTime() : null) },
+  { id: "issueNumber", label: "Issue No", getValue: (r) => r.issueNumber ?? "" },
+  { id: "acknowledgeDate", label: "Ack Date", getValue: (r) => (r.acknowledgeDate ? new Date(r.acknowledgeDate).getTime() : null) },
+  { id: "acknowledgeNumber", label: "Ack No", getValue: (r) => r.acknowledgeNumber ?? "" },
+  { id: "item", label: "Item", getValue: (r) => r.item ?? "" },
+  { id: "lorryNo", label: "Lorry No", getValue: (r) => r.lorryNo ?? "" },
+  { id: "placeOfDeposit", label: "Place Of Deposit", getValue: (r) => r.placeOfDeposit ?? "" },
+  { id: "sampleNo", label: "Sample No", getValue: (r) => r.sampleNo ?? "" },
+  { id: "variety", label: "Variety", getValue: (r) => (r.variety === "B" ? "Common" : "Grade A") },
+  { id: "totalNetWeight", label: "Total Net Weight", getValue: (r) => Number(r.totalNetWeight ?? r.netWeight) || 0 },
+  { id: "balanceRiceDue", label: "Balance Rice Due", getValue: (r) => Number(r.balanceRiceDue) || 0 },
+  { id: "onbg", label: "ONBG", getValue: (r) => Number(r.onbg) || 0 },
+  { id: "ssg", label: "SSG", getValue: (r) => Number(r.ssg) || 0 },
+  { id: "swp", label: "SWP", getValue: (r) => Number(r.swp) || 0 },
+  { id: "usb", label: "USB", getValue: (r) => Number(r.usb) || 0 },
+  { id: "noOfBags", label: "No Of Bags", getValue: (r) => Number(r.noOfBags) || 0 },
+  { id: "totalNoOfBags", label: "Total Bags", getValue: (r) => Number(r.totalNoOfBags) || 0 },
+  { id: "balanceNoOfBags", label: "Balance Bags", getValue: (r) => Number(r.balanceNoOfBags) || 0 },
+];
 
 const MONTH_NAMES = [
   "January",
@@ -177,6 +199,9 @@ const [toDate, setToDate] = useState(() => getCurrentMonthRange().to);
 const [deleteSuccess, setDeleteSuccess] =
   useState(false);
 
+const [order, setOrder] = useState("asc");
+const [orderBy, setOrderBy] = useState("issueDate");
+
   useEffect(() => {
   loadData();
 }, []);
@@ -262,6 +287,38 @@ const filteredRows = rows.filter((row) => {
 
 });
 
+const handleSort = (property) => {
+  const isAsc = orderBy === property && order === "asc";
+  setOrder(isAsc ? "desc" : "asc");
+  setOrderBy(property);
+};
+
+const sortedRows = useMemo(() => {
+  const column = columns.find((col) => col.id === orderBy);
+  if (!column) return filteredRows;
+
+  const sorted = [...filteredRows].sort((a, b) => {
+    const aValue = column.getValue(a);
+    const bValue = column.getValue(b);
+
+    if (aValue == null && bValue == null) return 0;
+    if (aValue == null) return 1;
+    if (bValue == null) return -1;
+
+    if (typeof aValue === "number" && typeof bValue === "number") {
+      return order === "asc" ? aValue - bValue : bValue - aValue;
+    }
+
+    const comparison = String(aValue).localeCompare(String(bValue), undefined, {
+      numeric: true,
+      sensitivity: "base",
+    });
+    return order === "asc" ? comparison : -comparison;
+  });
+
+  return sorted;
+}, [filteredRows, order, orderBy]);
+
 const handlePrintOutwards = () => {
   printTable({
     title: "RICE MILL MANAGEMENT - OUTWARD TRANSACTIONS REGISTER",
@@ -326,7 +383,7 @@ const handlePrintOutwards = () => {
         render: (r) => Number(r.totalNoOfBags || 0).toLocaleString(),
       },
     ],
-    rows: filteredRows,
+    rows: sortedRows,
     footer: [
       { content: "TOTAL", colSpan: 9, align: "left" },
       {
@@ -617,95 +674,29 @@ return (
   }}
 >
     <TableHead>
+      <TableRow>
+        {columns.map((column) => (
+          <TableCell key={column.id} sx={headerCellSx}>
+            <TableSortLabel
+              active={orderBy === column.id}
+              direction={orderBy === column.id ? order : "asc"}
+              onClick={() => handleSort(column.id)}
+              sx={{ "& .MuiTableSortLabel-icon": { opacity: orderBy === column.id ? 1 : 0.4 } }}
+            >
+              {column.label}
+            </TableSortLabel>
+          </TableCell>
+        ))}
 
-<TableRow>
-
-<TableCell sx={headerCellSx}>
-Issue Date
-</TableCell>
-
-<TableCell sx={headerCellSx}>
-Issue No
-</TableCell>
-
-<TableCell sx={headerCellSx}>
-Ack Date
-</TableCell>
-
-<TableCell sx={headerCellSx}>
-Ack No
-</TableCell>
-
-<TableCell sx={headerCellSx}>
-Item
-</TableCell>
-
-<TableCell sx={headerCellSx}>
-Lorry No
-</TableCell>
-
-<TableCell sx={headerCellSx}>
-Place Of Deposit
-</TableCell>
-
-<TableCell sx={headerCellSx}>
-Sample No
-</TableCell>
-
-<TableCell sx={headerCellSx}>
-Variety
-</TableCell>
-
-<TableCell sx={headerCellSx}>
-Total Net Weight
-</TableCell>
-
-<TableCell sx={headerCellSx}>
-Balance Rice Due
-</TableCell>
-
-<TableCell sx={headerCellSx}>
-ONBG
-</TableCell>
-
-<TableCell sx={headerCellSx}>
-SSG
-</TableCell>
-
-<TableCell sx={headerCellSx}>
-SWP
-</TableCell>
-
-<TableCell sx={headerCellSx}>
-USB
-</TableCell>
-
-<TableCell sx={headerCellSx}>
-No Of Bags
-</TableCell>
-
-<TableCell sx={headerCellSx}>
-Total Bags
-</TableCell>
-
-<TableCell sx={headerCellSx}>
-Balance Bags
-</TableCell>
-
-    <TableCell
-      align="center"
-      sx={headerCellSx}
-    >
-      Actions
-    </TableCell>
-
-</TableRow>
-
-</TableHead>
+        <TableCell align="center" sx={headerCellSx}>
+          Actions
+        </TableCell>
+      </TableRow>
+    </TableHead>
 
 <TableBody>
 
-{filteredRows.map((row,index)=>(
+{sortedRows.map((row)=>(
 
 <TableRow key={row._id} hover>
 
