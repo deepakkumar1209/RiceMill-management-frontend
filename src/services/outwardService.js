@@ -18,10 +18,14 @@ export const createOutward = async (data) => {
 // ===============================
 // Get All Outwards
 // ===============================
-export const getOutwards = async () => {
-  const response = await axios.get(
-    API
-  );
+export const getOutwards = async (config = {}) => {
+  const response = await axios.get(API, {
+    ...config,
+    params: {
+      ...(config.params || {}),
+      _t: Date.now(),
+    },
+  });
 
   return response.data;
 };

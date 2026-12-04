@@ -1,7 +1,8 @@
-import React, {
+import {
   useState,
   useEffect,
   useMemo,
+  useCallback,
 } from "react";
 
 import {
@@ -23,6 +24,7 @@ import {
   InputAdornment,
   MenuItem,
   Chip,
+  CircularProgress,
 } from "@mui/material";
 
 import SearchIcon from "@mui/icons-material/Search";
@@ -199,14 +201,12 @@ const [toDate, setToDate] = useState(() => getCurrentMonthRange().to);
 const [deleteSuccess, setDeleteSuccess] =
   useState(false);
 
+const [refreshing, setRefreshing] = useState(false);
+
 const [order, setOrder] = useState("asc");
 const [orderBy, setOrderBy] = useState("issueDate");
 
-  useEffect(() => {
-  loadData();
-}, []);
-
-const loadData = async () => {
+const loadData = useCallback(async () => {
   try {
     const data = await getOutwards();
 
@@ -214,7 +214,19 @@ const loadData = async () => {
   } catch (error) {
     console.log(error);
   }
+}, []);
+
+const handleRefresh = async () => {
+  setRefreshing(true);
+
+  await loadData();
+
+  setRefreshing(false);
 };
+
+useEffect(() => {
+  loadData();
+}, [loadData]);
 
 const handleDelete = async (id) => {
   const ok = window.confirm(
@@ -614,13 +626,17 @@ return (
   >
     <Button
       variant="outlined"
-      onClick={loadData}
+      onClick={handleRefresh}
+      disabled={refreshing}
+      startIcon={
+        refreshing ? <CircularProgress size={16} color="inherit" /> : null
+      }
       sx={{
         textTransform: "none",
         borderRadius: "10px", 
       }}
     >
-      Refresh
+      {refreshing ? "Refreshing..." : "Refresh"}
     </Button>
 
     <Button
