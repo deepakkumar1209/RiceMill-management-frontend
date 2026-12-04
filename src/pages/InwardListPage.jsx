@@ -35,6 +35,7 @@ import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import Sidebar from "../components/Sidebar";
 import { useNavigate } from "react-router-dom";
 import { printTable } from "../utils/printTable";
+import { exportTableToExcel, formatExcelDate } from "../utils/exportExcel";
 import {
   getInwards,
   deleteInward,
@@ -330,6 +331,66 @@ const sortedRows = useMemo(() => {
 
   return sorted;
 }, [filteredRows, order, orderBy]);
+
+const handleExportInwards = () => {
+  const sumField = (getter) =>
+    sortedRows.reduce((sum, r) => sum + (Number(getter(r)) || 0), 0);
+
+  const exportCols = [
+    { label: "Issue Date", value: (r) => formatExcelDate(r.issueDate) },
+    { label: "Ack Date", value: (r) => formatExcelDate(r.acknowledgeDate) },
+    { label: "Ack No", key: "acknowledgeNumber" },
+    { label: "Issue Memo", key: "issueMemoNo" },
+    { label: "Item", key: "item" },
+    { label: "Godown", key: "dpcFrom" },
+    { label: "Warehouse", key: "warehouse" },
+    { label: "Lorry No", key: "lorryNo" },
+    { label: "Variety", value: (r) => getVarietyInfo(r.variety).label },
+    { label: "Total Net Weight (Kg)", value: (r) => Number(r.totalNetWeight || 0) },
+    { label: "NBG", value: (r) => Number(r.nbg || 0) },
+    { label: "ONB", value: (r) => Number(r.onb || 0) },
+    { label: "SSG", value: (r) => Number(r.ssg || 0) },
+    { label: "SWP", value: (r) => Number(r.swp || 0) },
+    { label: "USB", value: (r) => Number(r.usb || 0) },
+    { label: "Total Bags", value: (r) => Number(r.totalNoOfBags || 0) },
+    {
+      label: "Rice Outturn (%)",
+      value: (r) => (r.riceOutturn != null ? `${String(r.riceOutturn).replace("%", "")}%` : "-"),
+    },
+    { label: "Rice Due (Kg)", value: (r) => Number(r.totalRiceDue || 0) },
+  ];
+
+  const rangeLabel = fromDate || toDate ? `${fromDate || "Start"} to ${toDate || "End"}` : "All Dates";
+
+  exportTableToExcel({
+    fileName: `Inward_Records_${fromDate || "all"}_to_${toDate || "all"}.xlsx`,
+    sheetName: "Inward Records",
+    title: "RICE MILL MANAGEMENT - INWARD RECORDS",
+    subtitle: `Period: ${rangeLabel} | Total Entries: ${sortedRows.length}${search ? ` | Search: "${search}"` : ""}`,
+    columns: exportCols,
+    rows: sortedRows,
+    footerRow: [
+      "TOTAL",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      sumField((r) => r.totalNetWeight),
+      sumField((r) => r.nbg),
+      sumField((r) => r.onb),
+      sumField((r) => r.ssg),
+      sumField((r) => r.swp),
+      sumField((r) => r.usb),
+      sumField((r) => r.totalNoOfBags),
+      "",
+      sumField((r) => r.totalRiceDue),
+    ],
+  });
+};
 
 const handlePrintInwards = () => {
   printTable({
@@ -649,6 +710,7 @@ return (
 
     <Button
       variant="outlined"
+      onClick={handleExportInwards}
       sx={{
         textTransform: "none",
         borderRadius: "10px",
