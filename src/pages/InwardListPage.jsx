@@ -132,7 +132,7 @@ const getCurrentMonthRange = () => {
 };
 
 const filterFieldSx = {
-  minWidth: 190,
+  minWidth: 150,
   "& .MuiOutlinedInput-root": {
     borderRadius: "14px",
     bgcolor: "#EFF6FF",
@@ -159,6 +159,10 @@ const filterFieldSx = {
     fontWeight: 700,
     color: "#1E40AF",
     py: 1.25,
+  },
+  "& input[type='date']::-webkit-calendar-picker-indicator": {
+    marginLeft: 0,
+    padding: 0,
   },
 };
 
@@ -546,7 +550,7 @@ return (
       label="To"
       value={toDate}
       onChange={(e) => setToDate(e.target.value)}
-      sx={filterFieldSx}
+      sx={{ ...filterFieldSx, maxWidth: 150 }}
       slotProps={{
         inputLabel: { shrink: true },
         htmlInput: { min: fromDate || undefined },
@@ -561,7 +565,7 @@ return (
     value={selectedPeriod}
     onChange={(e) => handlePeriodChange(e.target.value)}
     sx={{
-      minWidth: 240,
+      minWidth: 200,
       flexShrink: 0,
       "& .MuiOutlinedInput-root": {
         borderRadius: "14px",

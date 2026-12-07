@@ -38,7 +38,7 @@ import { useNavigate, useLocation, Link } from "react-router-dom";
 const navItems = [
   { path: "/dashboard", label: "Dashboard", Icon: Dashboard },
   { path: "/users", label: "Users", Icon: Group },
-  { path: "/create-user", label: "Create User", Icon: PersonAdd },
+  
   { path: "/items", label: "Items", Icon: Inventory2 },
   { path: "/dpcs", label: "Dpc's", Icon: BusinessIcon },
   { path: "/warehouses", label: "Warehouses", Icon: WarehouseIcon },
