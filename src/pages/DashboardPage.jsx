@@ -18,6 +18,7 @@ import {
   TextField,
   MenuItem,
   InputAdornment,
+  Button,
 } from "@mui/material";
 
 import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
@@ -29,6 +30,7 @@ import PeopleIcon from "@mui/icons-material/People";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
+import LogoutIcon from "@mui/icons-material/Logout";
 
 import Sidebar from "../components/Sidebar";
 import { useEffect, useState, useMemo } from "react";
@@ -85,6 +87,11 @@ const buildPeriodOptions = () => {
 
 export default function DashboardPage() {
   const navigate = useNavigate();
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    navigate("/");
+  };
 
   const [stats, setStats] = useState({
     total: 0,
@@ -249,110 +256,138 @@ export default function DashboardPage() {
             </Typography>
           </Box>
 
-          <TextField
-            select
-            size="small"
-            label="Current Period"
-            value={selectedPeriod}
-            onChange={(e) => setSelectedPeriod(e.target.value)}
-            sx={{
-              minWidth: 240,
-              "& .MuiOutlinedInput-root": {
-                borderRadius: "14px",
-                bgcolor: "#EFF6FF",
-                transition: "background-color 0.2s ease, box-shadow 0.2s ease",
-                "& fieldset": { borderColor: "#BFDBFE" },
-                "&:hover": { bgcolor: "#F5F9FF" },
-                "&:hover fieldset": { borderColor: "#93C5FD" },
-                "&.Mui-focused": {
-                  bgcolor: "#FFFFFF",
-                  boxShadow: "0 0 0 4px rgba(37, 99, 235, 0.10)",
+          <Stack
+            direction="row"
+            spacing={1.5}
+            alignItems="center"
+            flexWrap="wrap"
+            justifyContent="flex-end"
+          >
+            <TextField
+              select
+              size="small"
+              label="Current Period"
+              value={selectedPeriod}
+              onChange={(e) => setSelectedPeriod(e.target.value)}
+              sx={{
+                minWidth: 240,
+                "& .MuiOutlinedInput-root": {
+                  borderRadius: "14px",
+                  bgcolor: "#EFF6FF",
+                  transition: "background-color 0.2s ease, box-shadow 0.2s ease",
+                  "& fieldset": { borderColor: "#BFDBFE" },
+                  "&:hover": { bgcolor: "#F5F9FF" },
+                  "&:hover fieldset": { borderColor: "#93C5FD" },
+                  "&.Mui-focused": {
+                    bgcolor: "#FFFFFF",
+                    boxShadow: "0 0 0 4px rgba(37, 99, 235, 0.10)",
+                  },
+                  "&.Mui-focused fieldset": { borderColor: "#2563EB" },
                 },
-                "&.Mui-focused fieldset": { borderColor: "#2563EB" },
-              },
-              "& .MuiInputLabel-root": {
-                color: "#1E40AF",
-                fontWeight: 700,
-                bgcolor: "#F9FAFB",
-                px: 0.5,
-              },
-              "& .MuiInputLabel-root.Mui-focused": {
-                color: "#1E40AF",
-              },
-              "& .MuiSelect-select": {
-                fontWeight: 700,
-                color: "#1E40AF",
-                py: 1.25,
-              },
-              "& .MuiSelect-icon": {
-                color: "#1E40AF",
-                transition: "transform 0.2s ease",
-              },
-              "& .MuiSelect-iconOpen": {
-                transform: "rotate(180deg)",
-              },
-            }}
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <CalendarMonthIcon sx={{ fontSize: 20, color: "#1E40AF" }} />
-                  </InputAdornment>
-                ),
-              },
-              select: {
-                MenuProps: {
-                  PaperProps: {
-                    sx: {
-                      mt: 0.75,
-                      maxHeight: 360,
-                      minWidth: 240,
-                      borderRadius: "14px",
-                      border: "1px solid #DBEAFE",
-                      boxShadow: "0 16px 40px rgba(30, 64, 175, 0.16)",
-                      overflow: "hidden",
-                      "& .MuiList-root": {
-                        py: 0.75,
-                        px: 0.75,
+                "& .MuiInputLabel-root": {
+                  color: "#1E40AF",
+                  fontWeight: 700,
+                  bgcolor: "#F9FAFB",
+                  px: 0.5,
+                },
+                "& .MuiInputLabel-root.Mui-focused": {
+                  color: "#1E40AF",
+                },
+                "& .MuiSelect-select": {
+                  fontWeight: 700,
+                  color: "#1E40AF",
+                  py: 1.25,
+                },
+                "& .MuiSelect-icon": {
+                  color: "#1E40AF",
+                  transition: "transform 0.2s ease",
+                },
+                "& .MuiSelect-iconOpen": {
+                  transform: "rotate(180deg)",
+                },
+              }}
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <CalendarMonthIcon sx={{ fontSize: 20, color: "#1E40AF" }} />
+                    </InputAdornment>
+                  ),
+                },
+                select: {
+                  MenuProps: {
+                    PaperProps: {
+                      sx: {
+                        mt: 0.75,
+                        maxHeight: 360,
+                        minWidth: 240,
+                        borderRadius: "14px",
+                        border: "1px solid #DBEAFE",
+                        boxShadow: "0 16px 40px rgba(30, 64, 175, 0.16)",
+                        overflow: "hidden",
+                        "& .MuiList-root": {
+                          py: 0.75,
+                          px: 0.75,
+                        },
                       },
                     },
                   },
                 },
-              },
-            }}
-          >
-            {periodOptions.map((option) => (
-              <MenuItem
-                key={option.value}
-                value={option.value}
-                sx={{
-                  minHeight: 38,
-                  mx: 0.5,
-                  my: 0.25,
-                  px: 1.5,
-                  borderRadius: "9px",
-                  fontWeight: 600,
-                  fontSize: "0.9rem",
-                  color: "#334155",
-                  transition: "background-color 0.15s ease, color 0.15s ease",
-                  "&:hover": {
-                    bgcolor: "#EFF6FF",
-                    color: "#1E40AF",
-                  },
-                  "&.Mui-selected": {
-                    bgcolor: "#DBEAFE",
-                    color: "#1E40AF",
-                    fontWeight: 800,
-                  },
-                  "&.Mui-selected:hover": {
-                    bgcolor: "#BFDBFE",
-                  },
-                }}
-              >
-                {option.label}
-              </MenuItem>
-            ))}
-          </TextField>
+              }}
+            >
+              {periodOptions.map((option) => (
+                <MenuItem
+                  key={option.value}
+                  value={option.value}
+                  sx={{
+                    minHeight: 38,
+                    mx: 0.5,
+                    my: 0.25,
+                    px: 1.5,
+                    borderRadius: "9px",
+                    fontWeight: 600,
+                    fontSize: "0.9rem",
+                    color: "#334155",
+                    transition: "background-color 0.15s ease, color 0.15s ease",
+                    "&:hover": {
+                      bgcolor: "#EFF6FF",
+                      color: "#1E40AF",
+                    },
+                    "&.Mui-selected": {
+                      bgcolor: "#DBEAFE",
+                      color: "#1E40AF",
+                      fontWeight: 800,
+                    },
+                    "&.Mui-selected:hover": {
+                      bgcolor: "#BFDBFE",
+                    },
+                  }}
+                >
+                  {option.label}
+                </MenuItem>
+              ))}
+            </TextField>
+
+            <Button
+              onClick={handleLogout}
+              startIcon={<LogoutIcon />}
+              sx={{
+                flexShrink: 0,
+                height: 40,
+                px: 2,
+                borderRadius: "10px",
+                textTransform: "none",
+                fontSize: "0.9rem",
+                fontWeight: 700,
+                color: "#B91C1C",
+                bgcolor: "rgba(239,68,68,0.1)",
+                border: "1px solid rgba(239,68,68,0.25)",
+                "&:hover": { bgcolor: "rgba(239,68,68,0.2)" },
+              }}
+            >
+              Logout
+            </Button>
+          </Stack>
         </Box>
 
         {/* ========================================================

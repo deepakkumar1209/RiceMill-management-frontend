@@ -31,6 +31,9 @@ import SearchIcon from "@mui/icons-material/Search";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
+import RefreshIcon from "@mui/icons-material/Refresh";
+import PrintIcon from "@mui/icons-material/Print";
+import DownloadIcon from "@mui/icons-material/Download";
 
 import Sidebar from "../components/Sidebar";
 import { useNavigate } from "react-router-dom";
@@ -513,6 +516,9 @@ return (
     flexWrap: "nowrap",
     gap: 2,
     overflowX: "auto",
+    scrollbarWidth: "none",
+    msOverflowStyle: "none",
+    "&::-webkit-scrollbar": { display: "none" },
   }}
 >
   <Box
@@ -701,38 +707,43 @@ return (
       variant="outlined"
       onClick={handleRefresh}
       disabled={refreshing}
-      startIcon={
-        refreshing ? <CircularProgress size={16} color="inherit" /> : null
-      }
+      aria-label="Refresh"
       sx={{
         textTransform: "none",
-        borderRadius: "10px", 
+        borderRadius: "10px",
+        minWidth: 0,
+        px: 1.5,
       }}
     >
-      {refreshing ? "Refreshing..." : "Refresh"}
+      {refreshing ? <CircularProgress size={20} color="inherit" /> : <RefreshIcon />}
     </Button>
 
     <Button
       variant="outlined"
       onClick={handleExportInwards}
+      aria-label="Export Excel"
       sx={{
         textTransform: "none",
         borderRadius: "10px",
+        minWidth: 0,
+        px: 1.5,
       }}
     >
-      Export Excel
+      <DownloadIcon />
     </Button>
 
     <Button
-      variant="contained"
+      variant="outlined"
       onClick={handlePrintInwards}
+      aria-label="Print"
       sx={{
-        bgcolor: "#111827",
         textTransform: "none",
         borderRadius: "10px",
+        minWidth: 0,
+        px: 1.5,
       }}
     >
-      Print
+      <PrintIcon />
     </Button>
   </Box>
 </Box>

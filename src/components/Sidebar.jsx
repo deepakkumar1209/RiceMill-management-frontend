@@ -3,9 +3,9 @@ import {
   Dashboard,
   Group,
   PersonAdd,
-  Logout,
   Menu as MenuIcon,
   Close as CloseIcon,
+  Logout as LogoutIcon,
 } from "@mui/icons-material";
 
 import {
@@ -33,7 +33,7 @@ import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
 import LocalShippingIcon from "@mui/icons-material/LocalShipping";
 import AssessmentIcon from "@mui/icons-material/Assessment";
 
-import { useNavigate, useLocation, Link } from "react-router-dom";
+import { useLocation, Link, useNavigate } from "react-router-dom";
 
 const navItems = [
   { path: "/dashboard", label: "Dashboard", Icon: Dashboard },
@@ -53,8 +53,8 @@ const navItems = [
 ];
 
 export default function Sidebar() {
-  const navigate = useNavigate();
   const location = useLocation();
+  const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleLogout = () => {
@@ -117,37 +117,6 @@ export default function Sidebar() {
             </ListItemButton>
           );
         })}
-      </List>
-
-      <Divider sx={{ borderColor: "rgba(255,255,255,0.12)" }} />
-
-      <List sx={{ py: 1 }}>
-        <ListItemButton
-          onClick={() => {
-            if (onItemClick) onItemClick();
-            handleLogout();
-          }}
-          sx={{
-            mx: 1.5,
-            my: 0.4,
-            px: 2,
-            py: 1,
-            borderRadius: "10px",
-            color: "#F87171 !important",
-            bgcolor: "rgba(239,68,68,0.1) !important",
-            "&:hover": {
-              bgcolor: "rgba(239,68,68,0.2) !important",
-            },
-          }}
-        >
-          <ListItemIcon sx={{ color: "#F87171 !important", minWidth: 36 }}>
-            <Logout fontSize="small" sx={{ color: "inherit" }} />
-          </ListItemIcon>
-          <ListItemText
-            primary="Logout"
-            primaryTypographyProps={{ fontSize: 14, fontWeight: 600, color: "inherit" }}
-          />
-        </ListItemButton>
       </List>
     </>
   );
@@ -212,22 +181,6 @@ export default function Sidebar() {
                 }}
               />
             </Stack>
-
-            <IconButton
-              color="inherit"
-              onClick={handleLogout}
-              size="small"
-              sx={{
-                p: 0.8,
-                bgcolor: "rgba(239,68,68,0.12)",
-                color: "#F87171",
-                borderRadius: "10px",
-                "&:hover": { bgcolor: "rgba(239,68,68,0.22)" },
-              }}
-              title="Logout"
-            >
-              <Logout fontSize="small" />
-            </IconButton>
           </Toolbar>
         </AppBar>
 
@@ -290,15 +243,31 @@ export default function Sidebar() {
               >
                 UMS
               </Typography>
-              <IconButton
-                onClick={() => setMobileOpen(false)}
-                sx={{
-                  color: "rgba(255,255,255,0.7)",
-                  "&:hover": { color: "#FFFFFF" },
-                }}
-              >
-                <CloseIcon fontSize="small" />
-              </IconButton>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                <IconButton
+                  onClick={() => {
+                    handleLogout();
+                    setMobileOpen(false);
+                  }}
+                  sx={{
+                    color: "rgba(255,255,255,0.75)",
+                    "&:hover": { color: "#FFFFFF", bgcolor: "rgba(255,255,255,0.08)" },
+                  }}
+                  aria-label="logout"
+                  title="Logout"
+                >
+                  <LogoutIcon fontSize="small" />
+                </IconButton>
+                <IconButton
+                  onClick={() => setMobileOpen(false)}
+                  sx={{
+                    color: "rgba(255,255,255,0.7)",
+                    "&:hover": { color: "#FFFFFF" },
+                  }}
+                >
+                  <CloseIcon fontSize="small" />
+                </IconButton>
+              </Box>
             </Box>
 
             <Divider sx={{ borderColor: "rgba(255,255,255,0.12)" }} />
@@ -325,17 +294,36 @@ export default function Sidebar() {
           flexDirection: "column",
         }}
       >
-        <Typography
+        <Box
           sx={{
             px: 3,
             py: 3,
-            fontSize: 22,
-            fontWeight: 700,
-            letterSpacing: "0.5px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
           }}
         >
-          UMS
-        </Typography>
+          <Typography
+            sx={{
+              fontSize: 22,
+              fontWeight: 700,
+              letterSpacing: "0.5px",
+            }}
+          >
+            UMS
+          </Typography>
+          <IconButton
+            onClick={handleLogout}
+            sx={{
+              color: "rgba(255,255,255,0.75)",
+              "&:hover": { color: "#FFFFFF", bgcolor: "rgba(255,255,255,0.08)" },
+            }}
+            aria-label="logout"
+            title="Logout"
+          >
+            <LogoutIcon fontSize="small" />
+          </IconButton>
+        </Box>
 
         <Divider sx={{ borderColor: "rgba(255,255,255,0.12)" }} />
 
