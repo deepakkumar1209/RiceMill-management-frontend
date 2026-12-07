@@ -297,7 +297,7 @@ export default function Sidebar() {
         <Box
           sx={{
             px: 3,
-            py: 3,
+            py: 1.5,
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",

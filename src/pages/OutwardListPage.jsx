@@ -25,6 +25,7 @@ import {
   MenuItem,
   Chip,
   CircularProgress,
+  Tooltip,
 } from "@mui/material";
 
 import SearchIcon from "@mui/icons-material/Search";
@@ -490,7 +491,9 @@ return (
     flex: 1,
     minWidth: 0,
     width: "100%",
-    p: { xs: 2, sm: 3, md: 4 },
+    py: { xs: 2, sm: 3, md: 4 },
+    pr: { xs: 2, sm: 3, md: 4 },
+    pl: { xs: 1, sm: 1.5, md: 2 },
     bgcolor: "#F8FAFC",
     minHeight: "100vh",
     boxSizing: "border-box",
@@ -689,51 +692,59 @@ return (
     sx={{
       display: "flex",
       flexShrink: 0,
-      gap: 2,
+      gap: 0.5,
     }}
   >
-    <Button
-      variant="outlined"
-      onClick={handleRefresh}
-      disabled={refreshing}
-      aria-label="Refresh"
-      sx={{
-        textTransform: "none",
-        borderRadius: "10px",
-        minWidth: 0,
-        px: 1.5,
-      }}
-    >
-      {refreshing ? <CircularProgress size={20} color="inherit" /> : <RefreshIcon />}
-    </Button>
+    <Tooltip title="Refresh">
+      <span>
+        <Button
+          variant="outlined"
+          onClick={handleRefresh}
+          disabled={refreshing}
+          aria-label="Refresh"
+          sx={{
+            textTransform: "none",
+            borderRadius: "10px",
+            minWidth: 0,
+            px: 1.5,
+          }}
+        >
+          {refreshing ? <CircularProgress size={20} color="inherit" /> : <RefreshIcon />}
+        </Button>
+      </span>
+    </Tooltip>
 
-    <Button
-      variant="outlined"
-      onClick={handleExportOutwards}
-      aria-label="Export Excel"
-      sx={{
-        textTransform: "none",
-        borderRadius: "10px",
-        minWidth: 0,
-        px: 1.5,
-      }}
-    >
-      <DownloadIcon />
-    </Button>
+    <Tooltip title="Export">
+      <Button
+        variant="outlined"
+        onClick={handleExportOutwards}
+        aria-label="Export Excel"
+        sx={{
+          textTransform: "none",
+          borderRadius: "10px",
+          minWidth: 0,
+          px: 1.5,
+        }}
+      >
+        <DownloadIcon />
+      </Button>
+    </Tooltip>
 
-    <Button
-      variant="outlined"
-      onClick={handlePrintOutwards}
-      aria-label="Print"
-      sx={{
-        textTransform: "none",
-        borderRadius: "10px",
-        minWidth: 0,
-        px: 1.5,
-      }}
-    >
-      <PrintIcon />
-    </Button>
+    <Tooltip title="Print">
+      <Button
+        variant="outlined"
+        onClick={handlePrintOutwards}
+        aria-label="Print"
+        sx={{
+          textTransform: "none",
+          borderRadius: "10px",
+          minWidth: 0,
+          px: 1.5,
+        }}
+      >
+        <PrintIcon />
+      </Button>
+    </Tooltip>
   </Box>
 </Box>
 <Paper
