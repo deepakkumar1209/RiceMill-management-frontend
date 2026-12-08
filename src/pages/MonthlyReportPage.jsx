@@ -718,7 +718,7 @@ export default function MonthlyReportPage() {
           <Typography
             variant="h4"
             fontWeight={700}
-            sx={{ fontSize: { xs: "1.65rem", sm: "2rem", md: "2.125rem" } }}
+            sx={{ fontSize: { xs: "1.65rem", sm: "2rem", md: "1.25rem" } }}
           >
             Monthly Inventory Report
           </Typography>
@@ -734,7 +734,7 @@ export default function MonthlyReportPage() {
         <Paper
           sx={{
             mt: 3,
-            p: { xs: 2.5, sm: 3, md: 4 },
+            p: { xs: 2.5, sm: 3, md: "1.25rem"  },
             borderRadius: "20px",
             border: "1px solid #E5E7EB",
             boxShadow: "0px 10px 25px rgba(0,0,0,0.05)",
@@ -743,7 +743,7 @@ export default function MonthlyReportPage() {
           <Typography variant="h6" fontWeight={600} mb={3}>
             Report Period Filters
           </Typography>
-
+             <br />
           <Grid container spacing={3} alignItems="center">
             <Grid size={{ xs: 12, md: 3 }}>
               <TextField
@@ -889,12 +889,12 @@ export default function MonthlyReportPage() {
             <Typography
               variant="h5"
               fontWeight={700}
-              sx={{ mt: 5, mb: 3 }}
+              sx={{ mt: 5, mb: 3, fontSize: { xs: "1.25rem", sm: "1.5rem", md: "1.25rem" } }}
             >
               Overall Stock Movement
             </Typography>
 
-            <Grid container spacing={3}>
+            <Grid container spacing={3} sx={{ justifyContent: "center" }}>
               {/* Opening Balance Card */}
               <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                 <Card
@@ -903,6 +903,9 @@ export default function MonthlyReportPage() {
                     boxShadow: "0px 8px 24px rgba(0,0,0,0.05)",
                     border: "1px solid #E5E7EB",
                     height: "100%",
+                    width: "100%",
+                    maxWidth: 340,
+                    mx: "auto",
                   }}
                 >
                   <CardContent sx={{ p: 3 }}>
@@ -911,7 +914,7 @@ export default function MonthlyReportPage() {
                       justifyContent="space-between"
                       alignItems="center"
                     >
-                      <Typography color="text.secondary" fontWeight={600}>
+                      <Typography color="text.secondary" fontWeight={600} sx={{ fontSize: "0.95rem" }}>
                         Opening Balance
                       </Typography>
                       <AccountBalanceIcon sx={{ color: "#6B7280" }} />
@@ -922,6 +925,7 @@ export default function MonthlyReportPage() {
                       fontWeight={700}
                       mt={2}
                       color="#111827"
+                      sx={{ fontSize: "1.75rem" }}
                     >
                       {kpis.openingWeight.toLocaleString()}
                       <Typography
@@ -929,12 +933,13 @@ export default function MonthlyReportPage() {
                         variant="body2"
                         color="text.secondary"
                         ml={1}
+                        sx={{ fontSize: "0.85rem" }}
                       >
                         Kg
                       </Typography>
                     </Typography>
 
-                    <Typography color="text.secondary" mt={0.5} fontWeight={600}>
+                    <Typography color="text.secondary" mt={0.5} fontWeight={600} sx={{ fontSize: "0.9rem" }}>
                       {kpis.openingBags.toLocaleString()} Bags
                     </Typography>
                   </CardContent>
@@ -950,6 +955,9 @@ export default function MonthlyReportPage() {
                     border: "1px solid #BBF7D0",
                     bgcolor: "#F0FDF4",
                     height: "100%",
+                    width: "100%",
+                    maxWidth: 340,
+                    mx: "auto",
                   }}
                 >
                   <CardContent sx={{ p: 3 }}>
@@ -958,7 +966,7 @@ export default function MonthlyReportPage() {
                       justifyContent="space-between"
                       alignItems="center"
                     >
-                      <Typography color="#166534" fontWeight={600}>
+                      <Typography color="#166534" fontWeight={600} sx={{ fontSize: "0.95rem" }}>
                         Total Inward Stock
                       </Typography>
                       <ArrowDownwardIcon sx={{ color: "#16A34A" }} />
@@ -969,6 +977,7 @@ export default function MonthlyReportPage() {
                       fontWeight={700}
                       mt={2}
                       color="#166534"
+                      sx={{ fontSize: "1.75rem" }}
                     >
                       {kpis.inwardWeight.toLocaleString()}
                       <Typography
@@ -976,6 +985,7 @@ export default function MonthlyReportPage() {
                         variant="body2"
                         color="#166534"
                         ml={1}
+                        sx={{ fontSize: "0.85rem" }}
                       >
                         Kg
                       </Typography>
@@ -987,7 +997,7 @@ export default function MonthlyReportPage() {
                       alignItems="center"
                       mt={0.5}
                     >
-                      <Typography color="#166534" fontWeight={600}>
+                      <Typography color="#166534" fontWeight={600} sx={{ fontSize: "0.9rem" }}>
                         {kpis.inwardBags.toLocaleString()} Bags
                       </Typography>
                       <Chip
@@ -1014,6 +1024,9 @@ export default function MonthlyReportPage() {
                     border: "1px solid #BFDBFE",
                     bgcolor: "#EFF6FF",
                     height: "100%",
+                    width: "100%",
+                    maxWidth: 340,
+                    mx: "auto",
                   }}
                 >
                   <CardContent sx={{ p: 3 }}>
@@ -1022,7 +1035,7 @@ export default function MonthlyReportPage() {
                       justifyContent="space-between"
                       alignItems="center"
                     >
-                      <Typography color="#1E40AF" fontWeight={600}>
+                      <Typography color="#1E40AF" fontWeight={600} sx={{ fontSize: "0.95rem" }}>
                         Total Outward Stock
                       </Typography>
                       <ArrowUpwardIcon sx={{ color: "#2563EB" }} />
@@ -1033,6 +1046,7 @@ export default function MonthlyReportPage() {
                       fontWeight={700}
                       mt={2}
                       color="#1E40AF"
+                      sx={{ fontSize: "1.25rem" }}
                     >
                       {kpis.outwardWeight.toLocaleString()}
                       <Typography
@@ -1040,7 +1054,7 @@ export default function MonthlyReportPage() {
                         variant="h4"
                         fontWeight={700}
                         color="#1E40AF"
-                        sx={{ mx: 0.75, lineHeight: 1 }}
+                        sx={{ mx: 0.75, lineHeight: 1, fontSize: "1.45rem" }}
                       >
                         /
                       </Typography>
@@ -1050,17 +1064,19 @@ export default function MonthlyReportPage() {
                         variant="body2"
                         color="#1E40AF"
                         ml={1}
+                        sx={{ fontSize: "0.85rem" }}
                       >
                         Kg
                       </Typography>
+                      <br />
                       <Typography
                         component="span"
                         variant="caption"
                         color="#1E40AF"
                         display="block"
-                        sx={{ opacity: 0.75 }}
+                        sx={{ opacity: 0.75, fontSize: "0.72rem" }}
                       >
-                        Out / Paddy Deduction
+                        rice / Paddy Deduction
                       </Typography>
                     </Typography>
 
@@ -1070,7 +1086,7 @@ export default function MonthlyReportPage() {
                       alignItems="center"
                       mt={0.5}
                     >
-                      <Typography color="#1E40AF" fontWeight={600}>
+                      <Typography color="#1E40AF" fontWeight={600} sx={{ fontSize: "0.9rem" }}>
                         {kpis.outwardBags.toLocaleString()} Bags
                       </Typography>
                       <Chip
@@ -1097,6 +1113,9 @@ export default function MonthlyReportPage() {
                     bgcolor: "#111827",
                     color: "#FFFFFF",
                     height: "100%",
+                    width: "100%",
+                    maxWidth: 340,
+                    mx: "auto",
                   }}
                 >
                   <CardContent sx={{ p: 3 }}>
@@ -1105,7 +1124,7 @@ export default function MonthlyReportPage() {
                       justifyContent="space-between"
                       alignItems="center"
                     >
-                      <Typography color="#9CA3AF" fontWeight={600}>
+                      <Typography color="#9CA3AF" fontWeight={600} sx={{ fontSize: "1.25rem" }}>
                         Closing Balance
                       </Typography>
                       <InventoryIcon sx={{ color: "#10B981" }} />
@@ -1116,19 +1135,24 @@ export default function MonthlyReportPage() {
                       fontWeight={700}
                       mt={2}
                       color="#FFFFFF"
+                      sx={{ fontSize: "1.75rem" }}
                     >
-                      {kpis.closingWeight.toLocaleString()}
+                      {(kpis.closingWeight * 68 / 100).toLocaleString()}
                       <Typography
                         component="span"
                         variant="body2"
                         color="#9CA3AF"
                         ml={1}
+                        sx={{ fontSize: "1.25rem" }}
                       >
                         Kg
                       </Typography>
                     </Typography>
+                    <Typography color="#9CA3AF" mt={0.5} fontWeight={500} sx={{ fontSize: "0.75rem" }}>
+                      (closing balance value × 68 ÷ 100)
+                    </Typography>
 
-                    <Typography color="#10B981" mt={0.5} fontWeight={600}>
+                    <Typography color="#10B981" mt={0.5} fontWeight={600} sx={{ fontSize: "0.9rem" }}>
                       {kpis.closingBags.toLocaleString()} Bags
                     </Typography>
                   </CardContent>
