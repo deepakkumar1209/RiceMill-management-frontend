@@ -66,6 +66,7 @@ const [formData, setFormData] = useState({
   sampleNo: "",
   totalNetWeight: "",
   balanceRiceDue: "",
+  ssmrBillNo: "",
   onbg: "",
   ssg: "",
   swp: "",
@@ -123,6 +124,7 @@ const loadOutward = async () => {
       variety: data.variety ?? "A",
       totalNetWeight: data.totalNetWeight ?? data.netWeight ?? "",
       balanceRiceDue: data.balanceRiceDue ?? "",
+      ssmrBillNo: data.ssmrBillNo ?? "",
       onbg: data.onbg ?? "",
       ssg: data.ssg ?? "",
       swp: data.swp ?? "",
@@ -183,6 +185,7 @@ const resetForm = () => {
     sampleNo: "",
     totalNetWeight: "",
     balanceRiceDue: "",
+    ssmrBillNo: "",
     onbg: "",
     ssg: "",
     swp: "",
@@ -490,6 +493,18 @@ spacing={3}
     value={formData.balanceRiceDue}
     onChange={handleChange}
     helperText="Auto-calculated (68% of Total Net Weight)"
+  />
+</Grid>
+
+{/* SSMR Bill No */}
+
+<Grid size={{ xs: 12, md: 6 }}>
+  <TextField
+    fullWidth
+    label="SSMR Bill No."
+    name="ssmrBillNo"
+    value={formData.ssmrBillNo}
+    onChange={handleChange}
   />
 </Grid>
 

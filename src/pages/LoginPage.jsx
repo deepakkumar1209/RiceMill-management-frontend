@@ -1,31 +1,34 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Box,
   Paper,
   Typography,
   TextField,
   Button,
-} from "@mui/material";
-import { login } from "../services/authService";
-import Backdrop from "@mui/material/Backdrop";
-import {
   Snackbar,
   Alert,
   CircularProgress,
+  Backdrop,
 } from "@mui/material";
-
+import { login } from "../services/authService";
 import { useNavigate } from "react-router-dom";
+
 export default function LoginPage() {
   const [formData, setFormData] = useState({
     username: "",
     password: "",
   });
   const navigate = useNavigate();
-const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [error, setError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const redirectTimer = useRef(null);
 
-const [success, setSuccess] = useState(false);
+  useEffect(() => {
+    return () => clearTimeout(redirectTimer.current);
+  }, []);
 
-const [error, setError] = useState(false);
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -33,43 +36,66 @@ const [error, setError] = useState(false);
     });
   };
 
-const handleLogin = async () => {
-  try {
-    setLoading(true);
+  const handleLogin = async (e) => {
+    e?.preventDefault();
 
-    const data = await login(formData);
+    if (loading) return;
 
-    localStorage.setItem("token", data.token);
-localStorage.setItem("role", data.role);
-setSuccess(true);
+    const username = formData.username.trim();
+    const password = formData.password;
 
-setTimeout(() => {
-  setLoading(false);
-  if (data.role === "SUPER_ADMIN") {
-  navigate("/dashboard");
-} else {
-  navigate("/user-home");
-}
-}, 2000);
-  } catch (err) {
-    setLoading(false);
+    if (!username || !password) {
+      setErrorMessage("Please enter both username and password");
+      setError(true);
+      return;
+    }
 
-    setError(true);
-  }
-};
+    try {
+      setLoading(true);
+      setSuccess(false);
+      setError(false);
+
+      const data = await login({ username, password });
+
+      if (!data?.token) {
+        throw new Error("The server did not return a login token");
+      }
+
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("role", data.role || "");
+      setSuccess(true);
+
+      redirectTimer.current = setTimeout(() => {
+        setLoading(false);
+        if (data.role === "SUPER_ADMIN") {
+          navigate("/dashboard");
+        } else {
+          navigate("/user-home");
+        }
+      }, 1000);
+    } catch (err) {
+      setLoading(false);
+      setErrorMessage(
+        err.response?.data?.message ||
+          (err.response
+            ? "Invalid Username or Password"
+            : "Cannot reach the server. Please make sure the backend is running and try again.")
+      );
+      setError(true);
+    }
+  };
 
   return (
-  <Box
-  sx={{
-    width: "100vw",
-    minHeight: "100vh",
-    background: "#ffffff",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-  }}
-
->
+    <Box
+      sx={{
+        width: "100vw",
+        minHeight: "100vh",
+        background: "#ffffff",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+      }}
+    >
       <Paper
         elevation={0}
         sx={{
@@ -78,8 +104,7 @@ setTimeout(() => {
           borderRadius: 4,
           backgroundColor: "#FFFFFF",
           border: "1px solid #E5E7EB",
-          boxShadow:
-            "0px 20px 60px rgba(0,0,0,0.08)",
+          boxShadow: "0px 20px 60px rgba(0,0,0,0.08)",
         }}
       >
         {/* Logo */}
@@ -130,109 +155,115 @@ setTimeout(() => {
           Access your workspace securely
         </Typography>
 
-        {/* Username */}
-        <Typography
-          sx={{
-            mb: 1,
-            fontSize: "13px",
-            fontWeight: 600,
-            color: "#374151",
-          }}
-        >
-          Username
-        </Typography>
+        <Box component="form" onSubmit={handleLogin} noValidate>
+          {/* Username */}
+          <Typography
+            sx={{
+              mb: 1,
+              fontSize: "13px",
+              fontWeight: 600,
+              color: "#374151",
+            }}
+          >
+            Username
+          </Typography>
 
-        <TextField
-          fullWidth
-          size="small"
-          name="username"
-          placeholder="Enter username"
-          value={formData.username}
-          onChange={handleChange}
-          sx={{
-            mb: 3,
-            "& .MuiOutlinedInput-root": {
+          <TextField
+            fullWidth
+            size="small"
+            name="username"
+            placeholder="Enter username"
+            value={formData.username}
+            onChange={handleChange}
+            autoComplete="username"
+            sx={{
+              mb: 3,
+              "& .MuiOutlinedInput-root": {
+                borderRadius: "12px",
+                backgroundColor: "#fff",
+              },
+            }}
+          />
+
+          {/* Password */}
+          <Typography
+            sx={{
+              mb: 1,
+              fontSize: "13px",
+              fontWeight: 600,
+              color: "#374151",
+            }}
+          >
+            Password
+          </Typography>
+
+          <TextField
+            fullWidth
+            size="small"
+            type="password"
+            name="password"
+            placeholder="Enter password"
+            value={formData.password}
+            onChange={handleChange}
+            autoComplete="current-password"
+            sx={{
+              mb: 4,
+              "& .MuiOutlinedInput-root": {
+                borderRadius: "12px",
+                backgroundColor: "#fff",
+              },
+            }}
+          />
+
+          {/* Login Button */}
+          <Button
+            fullWidth
+            type="submit"
+            variant="contained"
+            disabled={loading}
+            sx={{
+              height: 50,
               borderRadius: "12px",
-              backgroundColor: "#fff",
-            },
-          }}
-        />
+              bgcolor: "#111827",
+              textTransform: "none",
+              fontWeight: 600,
+            }}
+          >
+            {loading ? (
+              <CircularProgress size={24} sx={{ color: "#fff" }} />
+            ) : (
+              "Sign In"
+            )}
+          </Button>
+        </Box>
 
-        {/* Password */}
-        <Typography
-          sx={{
-            mb: 1,
-            fontSize: "13px",
-            fontWeight: 600,
-            color: "#374151",
-          }}
+        <Snackbar
+          open={success}
+          autoHideDuration={2000}
+          onClose={() => setSuccess(false)}
         >
-          Password
-        </Typography>
+          <Alert
+            severity="success"
+            variant="filled"
+            onClose={() => setSuccess(false)}
+          >
+            Login Successful
+          </Alert>
+        </Snackbar>
 
-        <TextField
-          fullWidth
-          size="small"
-          type="password"
-          name="password"
-          placeholder="Enter password"
-          value={formData.password}
-          onChange={handleChange}
-          sx={{
-            mb: 4,
-            "& .MuiOutlinedInput-root": {
-              borderRadius: "12px",
-              backgroundColor: "#fff",
-            },
-          }}
-        />
-
-        {/* Login Button */}
-   <Button
-  fullWidth
-  variant="contained"
-  onClick={handleLogin}
-  disabled={loading}
-  sx={{
-    height: 50,
-    borderRadius: "12px",
-    bgcolor: "#111827",
-    textTransform: "none",
-    fontWeight: 600,
-  }}
->
-  {loading ? (
-    <CircularProgress
-      size={24}
-      sx={{ color: "#fff" }}
-    />
-  ) : (
-    "Sign In"
-  )}
-</Button>
-<Snackbar
-  open={success}
-  autoHideDuration={2000}
->
-  <Alert
-    severity="success"
-    variant="filled"
-  >
-    Login Successful
-  </Alert>
-</Snackbar>
-
-<Snackbar
-  open={error}
-  autoHideDuration={2000}
->
-  <Alert
-    severity="error"
-    variant="filled"
-  >
-    Invalid Username or Password
-  </Alert>
-</Snackbar>
+        <Snackbar
+          open={error}
+          autoHideDuration={4000}
+          onClose={() => setError(false)}
+        >
+          <Alert
+            severity="error"
+            variant="filled"
+            onClose={() => setError(false)}
+          >
+            {errorMessage}
+          </Alert>
+        </Snackbar>
 
         {/* Footer */}
         <Typography
@@ -246,22 +277,20 @@ setTimeout(() => {
           © 2026 User Management System
         </Typography>
       </Paper>
-    <Backdrop
-  sx={{
-    color: "#fff",
-    zIndex: 9999,
-    flexDirection: "column",
-    gap: 2,
-  }}
-  open={loading}
->
-  <CircularProgress color="inherit" />
 
-  <Typography>
-    Signing in...
-  </Typography>
-</Backdrop>
+      <Backdrop
+        sx={{
+          color: "#fff",
+          zIndex: 9999,
+          flexDirection: "column",
+          gap: 2,
+        }}
+        open={loading}
+      >
+        <CircularProgress color="inherit" />
+
+        <Typography>Signing in...</Typography>
+      </Backdrop>
     </Box>
-    
   );
 }

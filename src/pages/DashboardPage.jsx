@@ -14,7 +14,6 @@ import {
   Chip,
   Stack,
   CircularProgress,
-  Divider,
   TextField,
   MenuItem,
   InputAdornment,
@@ -176,6 +175,12 @@ export default function DashboardPage() {
 
   // KPI totals derived from real backend report rows
   const kpis = useMemo(() => getStockKpis(report), [report]);
+
+  // Rice due at 68% outturn on the closing balance
+  const closingRiceDue = useMemo(
+    () => ((Number(kpis.closingWeight) || 0) * 68) / 100,
+    [kpis.closingWeight]
+  );
 
   // Totals for the Item & Bag Breakdown Table
   const tableTotals = useMemo(() => {
@@ -538,14 +543,20 @@ export default function DashboardPage() {
                       <AccountBalanceIcon sx={{ color: "#6B7280", fontSize: 24 }} />
                     </Stack>
 
-                    <Typography variant="h4" fontWeight={800} mt={2} color="#111827">
+                    <Typography
+                      variant="h4"
+                      fontWeight={700}
+                      mt={2}
+                      color="#111827"
+                      sx={{ fontSize: "1.25rem" }}
+                    >
                       {kpis.openingWeight.toLocaleString()}
                       <Typography component="span" variant="body2" color="text.secondary" ml={0.75} fontWeight={600}>
                         Kg
                       </Typography>
                     </Typography>
 
-                    <Typography color="text.secondary" mt={0.75} fontWeight={600} fontSize="0.95rem">
+                    <Typography color="text.secondary" mt={0.5} fontWeight={600} fontSize="0.9rem">
                       {kpis.openingBags.toLocaleString()} Bags
                     </Typography>
                   </CardContent>
@@ -571,14 +582,20 @@ export default function DashboardPage() {
                       <ArrowDownwardIcon sx={{ color: "#16A34A", fontSize: 24 }} />
                     </Stack>
 
-                    <Typography variant="h4" fontWeight={800} mt={2} color="#166534">
+                    <Typography
+                      variant="h4"
+                      fontWeight={700}
+                      mt={2}
+                      color="#166534"
+                      sx={{ fontSize: "1.25rem" }}
+                    >
                       +{kpis.inwardWeight.toLocaleString()}
                       <Typography component="span" variant="body2" color="#166534" ml={0.75} fontWeight={700}>
                         Kg
                       </Typography>
                     </Typography>
 
-                    <Stack direction="row" justifyContent="space-between" alignItems="center" mt={0.75}>
+                    <Stack direction="row" justifyContent="space-between" alignItems="center" mt={0.5}>
                       <Typography color="#166534" fontWeight={700} fontSize="0.95rem">
                         +{kpis.inwardBags.toLocaleString()} Bags
                       </Typography>
@@ -617,14 +634,29 @@ export default function DashboardPage() {
                       <ArrowUpwardIcon sx={{ color: "#2563EB", fontSize: 24 }} />
                     </Stack>
 
-                    <Typography variant="h4" fontWeight={800} mt={2} color="#1E40AF">
+                    <Typography
+                      variant="h4"
+                      fontWeight={700}
+                      mt={2}
+                      color="#1E40AF"
+                      sx={{ fontSize: "1.25rem" }}
+                    >
                       -{kpis.outwardWeight.toLocaleString()}
                       <Typography component="span" variant="body2" color="#1E40AF" ml={0.75} fontWeight={700}>
                         Kg
                       </Typography>
                     </Typography>
 
-                    <Stack direction="row" justifyContent="space-between" alignItems="center" mt={0.75}>
+                    <Typography
+                      color="#1E40AF"
+                      mt={0.25}
+                      fontWeight={600}
+                      sx={{ fontSize: "0.72rem", opacity: 0.8 }}
+                    >
+                      rice / Paddy Deduction · {kpis.paddyDeduction.toLocaleString()} Kg
+                    </Typography>
+
+                    <Stack direction="row" justifyContent="space-between" alignItems="center" mt={0.5}>
                       <Typography color="#1E40AF" fontWeight={700} fontSize="0.95rem">
                         -{kpis.outwardBags.toLocaleString()} Bags
                       </Typography>
@@ -663,16 +695,53 @@ export default function DashboardPage() {
                       <InventoryIcon sx={{ color: "#10B981", fontSize: 24 }} />
                     </Stack>
 
-                    <Typography variant="h4" fontWeight={800} mt={2} color="#FFFFFF">
+                    <Typography
+                      variant="h4"
+                      fontWeight={700}
+                      mt={2}
+                      color="#FFFFFF"
+                      sx={{ fontSize: "1.25rem" }}
+                    >
                       {kpis.closingWeight.toLocaleString()}
                       <Typography component="span" variant="body2" color="#9CA3AF" ml={0.75} fontWeight={600}>
                         Kg
                       </Typography>
                     </Typography>
 
-                    <Typography color="#10B981" mt={0.75} fontWeight={700} fontSize="0.95rem">
+                    <Typography color="#10B981" mt={0.5} fontWeight={700} fontSize="0.9rem">
                       {kpis.closingBags.toLocaleString()} Bags
                     </Typography>
+
+                    <Box
+                      sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "baseline",
+                        gap: 1,
+                        mt: 0.5,
+                        pt: 0.75,
+                        borderTop: "1px solid rgba(255,255,255,0.12)",
+                      }}
+                    >
+                      <Typography
+                        color="#9CA3AF"
+                        fontWeight={600}
+                        sx={{ fontSize: "0.68rem", lineHeight: 1.2 }}
+                      >
+                        Rice Due = Closing × 68 ÷ 100
+                      </Typography>
+                      <Typography
+                        color="#FBBF24"
+                        fontWeight={800}
+                        sx={{ fontSize: "0.9rem", whiteSpace: "nowrap" }}
+                      >
+                        {closingRiceDue.toLocaleString(undefined, {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}{" "}
+                        Kg
+                      </Typography>
+                    </Box>
                   </CardContent>
                 </Card>
               </Grid>
