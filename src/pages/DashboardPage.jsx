@@ -182,6 +182,41 @@ export default function DashboardPage() {
     [kpis.closingWeight]
   );
 
+  // Derive UI display Net Weight per row without altering backend calculations
+  const breakdownRows = useMemo(() => {
+    if (!report || !Array.isArray(report.breakdown)) return [];
+
+    const ricePaddyDeductionByVariety = new Map();
+    report.breakdown.forEach((r) => {
+      if ((r.item || "").toUpperCase() === "BOILED RICE") {
+        const v = r.variety || "A";
+        const deduction = Number(r.paddyEquivalent) || Number(r.outwardWeight) || 0;
+        ricePaddyDeductionByVariety.set(v, (ricePaddyDeductionByVariety.get(v) || 0) + deduction);
+      }
+    });
+
+    return report.breakdown.map((row) => {
+      const itemName = (row.item || "").toUpperCase();
+      const v = row.variety || "A";
+      const actualOutward = Number(row.rawOutwardWeight ?? row.outwardWeight) || 0;
+
+      let displayNetWeight = Number(row.closingWeight) || 0;
+      if (itemName === "RAW PADDY") {
+        const riceDeduction = ricePaddyDeductionByVariety.get(v) || 0;
+        displayNetWeight = Number(((Number(row.closingWeight) || 0) - riceDeduction).toFixed(2));
+      } else if (itemName === "BOILED RICE") {
+        displayNetWeight = Number(
+          ((Number(row.openingWeight) || 0) + (Number(row.inwardWeight) || 0) - actualOutward).toFixed(2)
+        );
+      }
+
+      return {
+        ...row,
+        displayNetWeight,
+      };
+    });
+  }, [report]);
+
   // Totals for the Item & Bag Breakdown Table
   const tableTotals = useMemo(() => {
     if (!report || !Array.isArray(report.breakdown)) {
@@ -847,8 +882,8 @@ export default function DashboardPage() {
                   </TableHead>
 
                   <TableBody>
-                    {report.breakdown && report.breakdown.length > 0 ? (
-                      report.breakdown.map((row) => (
+                    {breakdownRows.length > 0 ? (
+                      breakdownRows.map((row) => (
                         <TableRow
                           key={`${row.item}__${row.variety}`}
                           hover
@@ -932,12 +967,12 @@ export default function DashboardPage() {
                             align="right"
                             sx={{
                               fontWeight: 800,
-                              color: row.closingWeight >= 0 ? "#111827" : "#DC2626",
+                              color: row.displayNetWeight >= 0 ? "#111827" : "#DC2626",
                               fontSize: "0.95rem",
                               whiteSpace: "nowrap",
                             }}
                           >
-                            {(row.closingWeight || 0).toLocaleString(undefined, {
+                            {(row.displayNetWeight || 0).toLocaleString(undefined, {
                               minimumFractionDigits: 2,
                               maximumFractionDigits: 2,
                             })}{" "}
