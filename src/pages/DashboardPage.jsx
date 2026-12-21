@@ -186,6 +186,8 @@ export default function DashboardPage() {
   const tableTotals = useMemo(() => {
     if (!report || !Array.isArray(report.breakdown)) {
       return {
+        inwardWeight: 0,
+        outwardWeight: 0,
         closingWeight: 0,
         nbg: 0,
         onb: 0,
@@ -198,6 +200,9 @@ export default function DashboardPage() {
 
     return report.breakdown.reduce(
       (acc, row) => ({
+        inwardWeight: acc.inwardWeight + (Number(row.inwardWeight) || 0),
+        outwardWeight:
+          acc.outwardWeight + (Number(row.rawOutwardWeight ?? row.outwardWeight) || 0),
         closingWeight: acc.closingWeight + (Number(row.closingWeight) || 0),
         nbg: acc.nbg + (Number(row.nbg) || 0),
         onb: acc.onb + (Number(row.onb) || 0),
@@ -207,6 +212,8 @@ export default function DashboardPage() {
         totalBags: acc.totalBags + (Number(row.totalBags ?? row.closingBags) || 0),
       }),
       {
+        inwardWeight: 0,
+        outwardWeight: 0,
         closingWeight: 0,
         nbg: 0,
         onb: 0,
@@ -800,7 +807,7 @@ export default function DashboardPage() {
               </Box>
 
               <TableContainer sx={{ width: "100%", overflowX: "auto" }}>
-                <Table sx={{ minWidth: 800 }}>
+                <Table sx={{ minWidth: 960 }}>
                   <TableHead sx={{ bgcolor: "#F8FAFC" }}>
                     <TableRow>
                       <TableCell sx={{ fontWeight: 800, color: "#374151", py: 2 }}>
@@ -809,7 +816,13 @@ export default function DashboardPage() {
                       <TableCell sx={{ fontWeight: 800, color: "#374151" }}>
                         Variety
                       </TableCell>
-                      <TableCell align="right" sx={{ fontWeight: 800, color: "#111827" }}>
+                      <TableCell align="right" sx={{ fontWeight: 800, color: "#15803D", whiteSpace: "nowrap" }}>
+                        Inward Weight (Kg)
+                      </TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 800, color: "#1D4ED8", whiteSpace: "nowrap" }}>
+                        Outward Weight (Kg)
+                      </TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 800, color: "#111827", whiteSpace: "nowrap" }}>
                         Net Weight (Kg)
                       </TableCell>
                       <TableCell align="center" sx={{ fontWeight: 700, color: "#4B5563" }}>
@@ -866,6 +879,54 @@ export default function DashboardPage() {
                             />
                           </TableCell>
 
+                          {/* Inward Weight (Kg) */}
+                          <TableCell
+                            align="right"
+                            sx={{
+                              fontWeight: 700,
+                              color: "#15803D",
+                              fontSize: "0.92rem",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {(row.inwardWeight || 0).toLocaleString(undefined, {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}{" "}
+                            <Typography
+                              component="span"
+                              variant="caption"
+                              color="text.secondary"
+                              fontWeight={600}
+                            >
+                              Kg
+                            </Typography>
+                          </TableCell>
+
+                          {/* Outward Weight (Kg) - actual entered weight */}
+                          <TableCell
+                            align="right"
+                            sx={{
+                              fontWeight: 700,
+                              color: "#1D4ED8",
+                              fontSize: "0.92rem",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {(row.rawOutwardWeight ?? row.outwardWeight ?? 0).toLocaleString(undefined, {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}{" "}
+                            <Typography
+                              component="span"
+                              variant="caption"
+                              color="text.secondary"
+                              fontWeight={600}
+                            >
+                              Kg
+                            </Typography>
+                          </TableCell>
+
                           {/* Net Weight (Kg) */}
                           <TableCell
                             align="right"
@@ -873,6 +934,7 @@ export default function DashboardPage() {
                               fontWeight: 800,
                               color: row.closingWeight >= 0 ? "#111827" : "#DC2626",
                               fontSize: "0.95rem",
+                              whiteSpace: "nowrap",
                             }}
                           >
                             {(row.closingWeight || 0).toLocaleString(undefined, {
@@ -940,7 +1002,7 @@ export default function DashboardPage() {
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={9} align="center" sx={{ py: 4 }}>
+                        <TableCell colSpan={11} align="center" sx={{ py: 4 }}>
                           <Typography color="text.secondary">
                             No inventory items found.
                           </Typography>
@@ -966,8 +1028,43 @@ export default function DashboardPage() {
                           align="right"
                           sx={{
                             fontWeight: 900,
+                            color: "#15803D",
+                            fontSize: "1rem",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {tableTotals.inwardWeight.toLocaleString(undefined, {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}{" "}
+                          <Typography component="span" variant="caption" fontWeight={700}>
+                            Kg
+                          </Typography>
+                        </TableCell>
+                        <TableCell
+                          align="right"
+                          sx={{
+                            fontWeight: 900,
+                            color: "#1D4ED8",
+                            fontSize: "1rem",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {tableTotals.outwardWeight.toLocaleString(undefined, {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}{" "}
+                          <Typography component="span" variant="caption" fontWeight={700}>
+                            Kg
+                          </Typography>
+                        </TableCell>
+                        <TableCell
+                          align="right"
+                          sx={{
+                            fontWeight: 900,
                             color: tableTotals.closingWeight >= 0 ? "#111827" : "#DC2626",
                             fontSize: "1.05rem",
+                            whiteSpace: "nowrap",
                           }}
                         >
                           {tableTotals.closingWeight.toLocaleString(undefined, {
