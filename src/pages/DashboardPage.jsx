@@ -852,7 +852,7 @@ export default function DashboardPage() {
                           {/* Variety */}
                           <TableCell>
                             <Chip
-                              label="Common"
+                              label={row.variety === "A" ? "Grade A" : "Common"}
                               size="small"
                               sx={{
                                 fontWeight: 700,
