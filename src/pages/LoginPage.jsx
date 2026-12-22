@@ -10,7 +10,7 @@ import {
   CircularProgress,
   Backdrop,
 } from "@mui/material";
-import { login } from "../services/authService";
+import { login, wakeUpServer } from "../services/authService";
 import { useNavigate } from "react-router-dom";
 
 export default function LoginPage() {
@@ -20,13 +20,22 @@ export default function LoginPage() {
   });
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [loadingMessage, setLoadingMessage] = useState("Signing in...");
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const redirectTimer = useRef(null);
+  const isMounted = useRef(true);
 
   useEffect(() => {
-    return () => clearTimeout(redirectTimer.current);
+    isMounted.current = true;
+    // Silently wake the Render backend as soon as the login screen opens
+    wakeUpServer();
+
+    return () => {
+      isMounted.current = false;
+      clearTimeout(redirectTimer.current);
+    };
   }, []);
 
   const handleChange = (e) => {
@@ -50,12 +59,39 @@ export default function LoginPage() {
       return;
     }
 
+    const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
     try {
       setLoading(true);
+      setLoadingMessage("Signing in...");
       setSuccess(false);
       setError(false);
 
-      const data = await login({ username, password });
+      const retryDelays = [6000, 8000, 10000];
+      let data = null;
+      let lastError = null;
+
+      for (let attempt = 0; attempt <= retryDelays.length; attempt += 1) {
+        try {
+          data = await login({ username, password });
+          lastError = null;
+          break;
+        } catch (err) {
+          lastError = err;
+          // Only retry network/cold-start failures (no HTTP response); fail fast on 401/400/500
+          if (err.response || attempt === retryDelays.length || !isMounted.current) {
+            throw err;
+          }
+          setLoadingMessage("Waking up server, retrying...");
+          wakeUpServer();
+          await delay(retryDelays[attempt]);
+          if (!isMounted.current) return;
+        }
+      }
+
+      if (lastError) {
+        throw lastError;
+      }
 
       if (!data?.token) {
         throw new Error("The server did not return a login token");
@@ -66,6 +102,7 @@ export default function LoginPage() {
       setSuccess(true);
 
       redirectTimer.current = setTimeout(() => {
+        if (!isMounted.current) return;
         setLoading(false);
         if (data.role === "SUPER_ADMIN") {
           navigate("/dashboard");
@@ -74,6 +111,7 @@ export default function LoginPage() {
         }
       }, 1000);
     } catch (err) {
+      if (!isMounted.current) return;
       setLoading(false);
       setErrorMessage(
         err.response?.data?.message ||
@@ -289,7 +327,7 @@ export default function LoginPage() {
       >
         <CircularProgress color="inherit" />
 
-        <Typography>Signing in...</Typography>
+        <Typography>{loadingMessage}</Typography>
       </Backdrop>
     </Box>
   );
